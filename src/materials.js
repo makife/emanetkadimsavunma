@@ -24,6 +24,8 @@ export const SHADOW = `uniform sampler2D uShadowMap; uniform mat4 uShadowMat;
 float sunVis(vec3 w){ vec4 s=uShadowMat*vec4(w,1.); vec3 c=s.xyz/s.w; if(c.x<0.||c.y<0.||c.x>1.||c.y>1.||c.z>1.) return 1.; return step(c.z-.0012,unpackRGBAToDepth(texture2D(uShadowMap,c.xy))); }`;
 const PULSE = `uniform vec4 uPulse; uniform vec3 uPulseCol; float pulseRing(vec3 w){ float r=distance(w.xz,uPulse.xy),t=uPulse.w; float R=t*17.; return exp(-pow((r-R)/(.25+.5*t),2.))*exp(-t*3.2)*step(t,3.); }`;
 
+// aynı hizadaki yüzeylerde öncelik: halı en üstte, sonra çini, mermer, taş; en altta toprak. Derinlikte kararsız kalıp kırpışmazlar
+const ONCE = { carpet: 5, tile: 4, gold: 4, marble: 3, wood: 3, ice: 3, lead: 2, stone: 2, relief: 2, dirt: 0, sand: 0, lawn: 0 }, once = (m, k) => { const r = ONCE[k] ?? 1; m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -r * 24; return m; };
 export function archMaterial(T, kind, env) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMap: env, side: kind === 'relief' || kind === 'tile' ? THREE.FrontSide : THREE.DoubleSide });
   const kt = { lawn: 1.75, petal: 1.9, leaf: 1.7 }[kind] || 1, defs0 = { stone: '#define STONE\n#define ROCK', tile: '#define TILE', relief: '#define RELIEF\n#define ROCK', dirt: '#define ROCK' }[kind] || '#define PLAIN' + (kind === 'lamp' ? '\n#define LAMP' : kind === 'gold' ? '\n#define AUR' : ''); const defs = defs0 + '\n#define KTINT ' + kt.toFixed(2);
@@ -127,7 +129,7 @@ vec3 gN; float gAO,gR,gM,gWet; vec2 gUV;`)
   #include <opaque_fragment>`)
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replaceAll('RE_Direct( directLight', 'directLight.color*=mix(1.,selfSh,.9); RE_Direct( directLight'));
   };
-  m.customProgramCacheKey = () => 'arch-' + kind; return m;
+  m.customProgramCacheKey = () => 'arch-' + kind; return once(m, kind);
 }
 export function terrainMaterial(T, env) {
   const m = new THREE.MeshStandardMaterial({ roughness: .95, envMap: env, envMapIntensity: .9 });
@@ -251,7 +253,7 @@ ${CUBE}
 const SHV = `\n#ifdef NOSHAD\n uniform highp sampler2DShadow uShD; varying float vSv; float shv(vec3 w,vec3 n){ float s=0.; for(int i=0;i<4;i++){ vec4 q=uShadowMat*vec4(w+n*(.06+.12*float(i)),1.); vec3 c=q.xyz/q.w; s+=c.x<0.||c.y<0.||c.x>1.||c.y>1.||c.z>1.?1.:texture(uShD,vec3(c.xy,c.z-.003)); } return s*.25; }\n#endif\n`, SHM = `\n#ifdef NOSHAD\n vSv=shv(w.xyz,vN);\n#endif\n`;
 const SH4 = `\n#ifdef NOSHAD\n varying float vSv; float sh4(vec3 c){ return vSv; }\n#else\n uniform highp sampler2DShadow uShD; float sh4(vec3 c){ if(c.x<0.||c.y<0.||c.x>1.||c.y>1.||c.z>1.) return 1.; return texture(uShD,vec3(c.xy,c.z-.0011)); }\n#endif\n`;
 export function archLite(T, kind) {
-  return new THREE.ShaderMaterial({ side: kind === 'relief' || kind === 'tile' ? THREE.FrontSide : THREE.DoubleSide, defines: { ['K_' + kind.toUpperCase()]: 1 }, uniforms: { ...G, tA: { value: T.a }, tN: { value: T.n } },
+  return once(new THREE.ShaderMaterial({ side: kind === 'relief' || kind === 'tile' ? THREE.FrontSide : THREE.DoubleSide, defines: { ['K_' + kind.toUpperCase()]: 1 }, uniforms: { ...G, tA: { value: T.a }, tN: { value: T.n } },
     vertexShader: `attribute vec4 color; attribute vec3 _lma; attribute float _lmb; uniform mat4 uShadowMat; uniform vec2 uLmScale; uniform vec3 uCoreCol,uCorePos,uSunDir,uBladeCol; uniform float uCore; uniform vec4 uHero;
  varying highp vec3 vW; varying vec3 vN; varying vec2 vU; varying highp vec3 vS; varying vec3 vGI,vCo; varying vec4 vC;
  ${SHV} void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vU=uv; vC=color; vec4 s=uShadowMat*vec4(w.xyz+vN*.03,1.); vS=s.xyz/s.w; ${SHM}
@@ -259,7 +261,7 @@ export function archLite(T, kind) {
     fragmentShader: `#include <packing>
  varying highp vec3 vW; varying vec3 vN; varying vec2 vU; varying highp vec3 vS; varying vec3 vGI,vCo; varying vec4 vC; uniform vec2 uAmb; uniform sampler2D tA,tN; uniform vec3 uSunDir,uSunCol,uCoreCol,uCorePos; uniform float uCore,uTime,uWet,uSnow; uniform vec3 uGl; uniform vec2 uLmScale; uniform vec3 uFeet,uHeroC; uniform sampler2D uHS; uniform mat4 uHSM;
  ${NOISE} ${SH4} ${CUBE} ${PULSE}
- void main(){ vec3 n=normalize(gl_FrontFacing?vN:-vN); vec3 a=texture2D(tA,vU,-.8).rgb; vec3 t=texture2D(tN,vU,-.8).xyz; vec2 d=t.xy*2.-1.; d.y=-d.y;
+ void main(){ vec3 n=normalize(gl_FrontFacing?vN:-vN); vec3 a=texture2D(tA,vU,-.3).rgb; vec3 t=texture2D(tN,vU,-.3).xyz; vec2 d=t.xy*2.-1.; d.y=-d.y;
   vec3 px=dFdx(vW),py=dFdy(vW); vec2 ux=dFdx(vU),uy=dFdy(vU); float dt=ux.x*uy.y-ux.y*uy.x; vec3 Tg=(px*uy.y-py*ux.y)*sign(dt),Bt=(py*ux.x-px*uy.x)*sign(dt); float iv=inversesqrt(max(max(dot(Tg,Tg),dot(Bt,Bt)),1e-14)); 
   float wet=0.,pud=0.; float z=vn3(vW*.9);
   #ifdef K_TILE
@@ -326,13 +328,13 @@ export function archLite(T, kind) {
   if(wet>.05){ float f=.03+.97*pow(1.-max(0.,dot(N,V)),5.); vec3 R=reflect(-V,N); R.y=abs(R.y); float gs=smoothstep(.15,1.,wet); c+=cubeRefl(vW,R,(1.-gs)*4.5+.4)*f*gs; c+=uSunCol*pow(max(0.,dot(N,normalize(V+uSunDir))),mix(40.,500.,pud))*sh*f*mix(.6,8.,pud); }
   #endif
   { vec3 b=vW-uFeet; c*=1.-.55*exp(-dot(b.xz,b.xz)*7.)*step(abs(b.y),.35); }
-  gl_FragColor=vec4(clamp(c,0.,26.),1.); }` });
+  gl_FragColor=vec4(clamp(c,0.,26.),1.); }` }), kind);
 }
 export function terrainLite(T) {
   return new THREE.ShaderMaterial({ uniforms: { ...G, tA: { value: T.a }, tN: { value: T.n } }, vertexShader: `uniform mat4 uShadowMat; varying highp vec3 vW; varying vec3 vN; varying highp vec3 vS; ${SHV} void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vec4 s=uShadowMat*vec4(w.xyz+vN*.04,1.); vS=s.xyz/s.w; ${SHM} gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `#include <packing>
  varying highp vec3 vW; varying vec3 vN; varying highp vec3 vS; uniform vec2 uAmb; uniform sampler2D tA,tN; uniform vec3 uSunDir,uSunCol,uCoreCol; uniform vec4 uGrd; ${NOISE} ${SH4} ${PULSE}
- void main(){ vec3 n=normalize(vN),b=abs(n); float fr=step(3600.,dot(vW.xz,vW.xz)); vec2 u=(b.y>b.x&&b.y>b.z?vW.xz:b.x>b.z?vW.zy:vW.xy)*mix(uGrd.a>.9&&uGrd.a<1.1?.42:.14,.02,fr); vec3 a=texture2D(tA,u,-.6).rgb; vec3 t=texture2D(tN,u,-.6).xyz*2.-1.;
+ void main(){ vec3 n=normalize(vN),b=abs(n); float fr=step(3600.,dot(vW.xz,vW.xz)); vec2 u=(b.y>b.x&&b.y>b.z?vW.xz:b.x>b.z?vW.zy:vW.xy)*mix(uGrd.a>.9&&uGrd.a<1.1?.42:.14,.02,fr); vec3 a=texture2D(tA,u,-.2).rgb; vec3 t=texture2D(tN,u,-.1).xyz*2.-1.;
   a*=mix(.72,1.18,vn2(vec2(vW.y*.35+vn3(vW*.03)*5.,3.)))*mix(vec3(1.),vec3(.92,.86,.80),fr); a=mix(a,uGrd.rgb*(.6+.8*vn3(vW*1.7)),min(1.,smoothstep(.62-.3*step(1.1,uGrd.a),.88,n.y)*max(mix(.75,.45,fr),uGrd.a*.8))); vec3 N=normalize(n+vec3(t.x,0.,t.y)*(uGrd.a>.9?.35:1.2));
   float nl=max(0.,dot(N,uSunDir)); vec3 c=a*.3183*(uSunCol*nl*(nl>0.?sh4(vS):0.)+uAmb.y*mix(vec3(.42,.36,.32),vec3(.62,.78,1.05),N.y*.5+.5)+uPulseCol*pulseRing(vW)*3.); gl_FragColor=vec4(c,1.); }` });
 }
