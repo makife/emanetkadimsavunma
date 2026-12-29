@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Client());
         setContentView(web);
         web.loadUrl("https://" + HOST + "/index.html");
+        geriDinle();
         immersive();
     }
 
@@ -59,6 +60,25 @@ public class MainActivity extends Activity {
     @Override protected void onPause() { web.evaluateJavascript("window.gamePause&&gamePause(true)", null); web.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.gamePause&&gamePause(false)", null); immersive(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+
+    /** Android 16'yı hedefleyen uygulamada onBackPressed çağrılmaz, geri hareketi buradan dinlenir. Derleme eski SDK ile yapıldığı için yansıma kullanılır. */
+    private void geriDinle() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        try {
+            Class<?> cb = Class.forName("android.window.OnBackInvokedCallback"), ds = Class.forName("android.window.OnBackInvokedDispatcher");
+            Object d = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(this);
+            Object c = java.lang.reflect.Proxy.newProxyInstance(cb.getClassLoader(), new Class<?>[]{cb}, new java.lang.reflect.InvocationHandler() {
+                @Override public Object invoke(Object p, java.lang.reflect.Method m, Object[] a) {
+                    if (m.getName().equals("onBackInvoked")) onBackPressed();
+                    else if (m.getName().equals("hashCode")) return System.identityHashCode(p);
+                    else if (m.getName().equals("equals")) return p == a[0];
+                    else if (m.getName().equals("toString")) return "geri";
+                    return null;
+                }
+            });
+            ds.getMethod("registerOnBackInvokedCallback", int.class, cb).invoke(d, 0, c);
+        } catch (Exception ignored) { }
+    }
 
     /** Geri tuşu: oyundaysa ana ekrana döner, ana ekrandaysa çıkar. */
     @Override public void onBackPressed() {
