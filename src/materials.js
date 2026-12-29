@@ -184,7 +184,16 @@ export function huskMaterial(T) {
   m.onBeforeCompile = s => {
     use(s, ['uTime']); s.uniforms.tN = { value: T.n };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 color; attribute vec4 aState; attribute vec3 aCol,aBody; uniform float uTime; varying vec4 vC,vS; varying vec2 vU; varying vec3 vCol,vBody;`)
-      .replace('#include <begin_vertex>', `vec3 transformed=position; vC=color; vS=aState; vU=uv; vCol=aCol; vBody=aBody; { vec3 d=normalize(color.rgb*2.-1.); float sd=fract(dot(d,vec3(13.7,7.1,3.3))); float br=.05+.05*sin(uTime*2.3+aState.z*9.+sd*6.); br+=aState.w*.22;
+      .replace('#include <begin_vertex>', `vec3 transformed=position; vC=color; vS=aState; vU=vec2(uv.x,uv.y>9.5?mod(uv.y,10.):uv.y);
+  { float mt=floor(uv.y*.1),ph=aState.x; vec3 q=transformed; // biçimlerin kendi hareketi
+   if(mt>6.5) q.y-=(.5+.5*sin(ph*.7))*.13*smoothstep(-.2,.6,q.z);
+   else if(mt>5.5){ float a=ph*.55; q.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*q.yz; }
+   else if(mt>4.5){ float a=ph*.45; q.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*q.xz; }
+   else if(mt>3.5){ float k=clamp(-q.y*.5+.15,0.,1.); q.x+=sin(ph*1.1+q.y*3.)*.13*k; q.z+=cos(ph*.9+q.y*2.6+q.x*2.)*.11*k; if(q.y>-.45) q.xz*=1.+.07*sin(ph*1.7+q.y*7.); }
+   else if(mt>2.5){ float s=sin(ph*1.6+q.z*5.+sign(q.x)*1.6),k=smoothstep(.25,.9,abs(q.x)); q.y+=max(0.,s)*.20*k; q.z+=cos(ph*1.6+q.z*5.+sign(q.x)*1.6)*.13*k; }
+   else if(mt>1.5){ float k=smoothstep(.35,-1.1,q.z)+.18; q.x+=sin(q.z*3.4+ph*.95)*.20*k; q.y+=cos(q.z*2.6+ph*.8)*.08*k; }
+   else if(mt>.5){ float k=max(0.,abs(q.x)-.16),a=sin(ph)*.72+.10,b=sin(ph-.9)*.42*smoothstep(.7,1.6,k); q.y+=k*sin(a)+max(0.,k-.75)*b; q.x-=sign(q.x)*k*(1.-cos(a)); q.z-=k*.16*cos(ph); }
+   transformed=q; } vCol=aCol; vBody=aBody; { vec3 d=normalize(color.rgb*2.-1.); float sd=fract(dot(d,vec3(13.7,7.1,3.3))); float br=.05+.05*sin(uTime*2.3+aState.z*9.+sd*6.); br+=aState.w*.22;
    float t=aState.y; if(t>0.){ float e=1.-exp(-t*5.); vec3 c0=d*.85; vec3 ax=normalize(cross(d,vec3(.3,1.,.2))+.01); float an=t*(4.+9.*sd); vec3 r=(transformed-c0)*max(0.,1.-t*1.25); r=r*cos(an)+cross(ax,r)*sin(an)+ax*dot(ax,r)*(1.-cos(an)); transformed=c0+r+d*e*(1.6+2.6*sd)+vec3(0.,-2.2*t*t,0.); } else transformed+=d*br; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D tN; uniform float uTime; varying vec4 vC,vS; varying vec2 vU; varying vec3 vCol,vBody; ${NOISE}`)
       .replace('#include <map_fragment>', 'diffuseColor.rgb=vBody*(.55+.6*vC.a);')

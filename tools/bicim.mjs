@@ -1,0 +1,7 @@
+// yeni biçimler yan yana: node tools/bicim.mjs
+import {open} from './browser.mjs'; const {p,close}=await open('index.html?test&tel&q=2',1400,620); try{ await p.waitForFunction('window.__ready'); await p.addStyleTag({content:'.ui,#veil,#toast{display:none!important}'});
+await p.evaluate(async()=>{const D=dbg,S=D.S,g=D.game;await D.play(21,0).catch?.(()=>{});D.ST.openAll();await D.play(21,0);while(document.body.dataset.s!=='play'||document.body.classList.contains('veil'))await new Promise(r=>setTimeout(r,100));const {FOES,BICIM}=await import('./src/game.js');g.left=1;g.spawnT=1e9;g.pool.forEach(e=>e.on=false);window.koy=(L,z,cy)=>{g.pool.forEach(e=>e.on=false);L.forEach(([b,w],i)=>{const e=g.spawn(FOES[b.t],null,false);e.bi=b;e.r=w;e.p.set((i-(L.length-1)/2)*z,cy,4.6);e.v.set(0,0,0);e.rot.set(0,.65,0);e.an=i*1.3+.6;e.born=3});g.free=1;D.cam.fov=34;D.cam.updateProjectionMatrix();D.cam.position.set(0,cy+.35,12);D.cam.lookAt(0,cy-.05,4.6);G_sync()};window.G_sync=()=>{g.sync(g.time);D.draw();D.draw();D.draw();D.draw()};window.B=BICIM});
+await p.evaluate(()=>koy([7,8,9,10,11].map(i=>[B[i],.62]),1.75,2.1)); await p.screenshot({path:'shots/bc0.jpg',type:'jpeg',quality:90});
+await p.evaluate(()=>koy([12,13,14,15,16].map(i=>[B[i],.62]),1.75,2.1)); await p.screenshot({path:'shots/bc1.jpg',type:'jpeg',quality:90});
+await p.evaluate(()=>koy([17,18,19].map(i=>[B[i],1.0]),3.1,2.4)); await p.screenshot({path:'shots/bc2.jpg',type:'jpeg',quality:90});
+}catch(e){console.log('ERR',e.message.slice(0,700))} await close();

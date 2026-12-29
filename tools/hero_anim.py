@@ -7,8 +7,8 @@ bpy.ops.wm.open_mainfile(filepath=f'work/hero{SFX}.blend'); d=pickle.load(open(f
 D=math.radians; RX=lambda a:np.array(Matrix.Rotation(D(a),3,'X')); RY=lambda a:np.array(Matrix.Rotation(D(a),3,'Y')); RZ=lambda a:np.array(Matrix.Rotation(D(a),3,'Z'))
 def cyc(keys):  # periyodik eğri 0..1
     t,v=zip(*keys); return CubicSpline(list(t)+[t[0]+1],list(v)+[v[0]],bc_type='periodic')
-# sağ bacak temas=0 : uzun adım, yüksek diz, topuk kalçaya
-thigh=cyc([(0.000,40),(0.079,25),(0.173,1),(0.259,-25),(0.330,-34),(0.469,-8),(0.630,50),(0.769,72),(0.896,60)]); knee=cyc([(0.000,18),(0.071,36),(0.141,38),(0.236,18),(0.314,14),(0.422,70),(0.561,122),(0.723,102),(0.873,42)]); foot=cyc([(0.000,-6),(0.079,3),(0.157,6),(0.244,30),(0.322,56),(0.469,46),(0.700,8),(0.884,-10)])
+# koşu, sağ bacak temas=0, itiş sonu=.27: yere basma kısa (döngünün dörtte biri), itişten sonra iki ayak da havada; topuk kalçaya çekilir, diz öne sürülür
+thigh=cyc([(0.000,36),(0.065,27),(0.135,9),(0.205,-13),(0.270,-28),(0.340,-27),(0.430,-2),(0.540,42),(0.650,72),(0.745,78),(0.850,63),(0.930,45)]); knee=cyc([(0.000,14),(0.065,28),(0.135,33),(0.205,24),(0.270,11),(0.340,40),(0.430,98),(0.520,126),(0.620,120),(0.740,86),(0.850,44),(0.930,16)]); foot=cyc([(0.000,-4),(0.065,2),(0.135,5),(0.205,26),(0.270,56),(0.340,66),(0.450,52),(0.640,14),(0.800,-6),(0.930,-9)])
 # yürüyüş: topuktan parmağa, sakin
 wth=cyc([(0,25),(.12,19),(.30,3),(.50,-17),(.60,-11),(.72,13),(.86,29),(.94,28)]); wkn=cyc([(0,5),(.12,17),(.30,8),(.48,10),(.60,40),(.72,62),(.86,30),(.95,8)]); wft=cyc([(0,-16),(.10,0),(.38,2),(.52,22),(.62,36),(.75,8),(.90,-12)])
 def frames(b,x,y): x=np.array(x,float);x/=np.linalg.norm(x);y=np.array(y,float);y-=x*(y@x);y/=np.linalg.norm(y); return np.stack([x,y,np.cross(x,y)],1)
@@ -17,15 +17,15 @@ def aim(b,to,pole,restpole): # kemiği yöne çevir
 REST=lambda s:np.array([0,.8,-.6])
 def grip_rot(up,ed): return frames(0,up,ed)@frames(0,GR['up'],GR['ed']).T
 def pose_run(p):
-    G={}; s1=math.sin(2*pi*p); c1=math.cos(2*pi*p); yaw=11*c1
-    G['hips']=RZ(yaw)@RX(6)@RY(3.0*math.sin(2*pi*p+.4)); G['spineA']=RZ(yaw*.1)@RX(16); G['spineB']=RZ(-yaw*.9)@RX(23); G['chest']=RZ(-yaw*1.55)@RX(25)@RY(-1.5*s1); G['neck']=RZ(-yaw*.6)@RX(15); G['head']=RZ(-yaw*.08)@RX(5+1.5*math.sin(4*pi*p))
+    G={}; s1=math.sin(2*pi*p); c1=math.cos(2*pi*(p-.02)); s2=math.sin(2*pi*(p-.135)); yaw=13*c1; dn=math.cos(4*pi*(p-.135))   # dn: ağırlık alınan an
+    G['hips']=RZ(yaw)@RX(9+1.5*dn)@RY(6.5*math.cos(2*pi*(p-.135))); G['spineA']=RZ(yaw*.2)@RX(11+2*dn)@RY(2.5*math.cos(2*pi*(p-.135))); G['spineB']=RZ(-yaw*.8)@RX(14+2.2*dn); G['chest']=RZ(-yaw*1.6)@RX(15+2*dn)@RY(-7*math.cos(2*pi*(p-.16))); G['neck']=RZ(-yaw*.6)@RX(9)@RY(-3*math.cos(2*pi*(p-.16))); G['head']=RZ(-yaw*.06)@RX(3-1.2*dn)
     for s,o in(('.R',0),('.L',.5)):
-        q=(p+o)%1; t,k,f=thigh(q),knee(q),foot(q); sg=1 if s=='.L' else -1; inn=RY(sg*7.5)   # ayaklar orta çizgiye basar
-        G['thigh'+s]=RZ(yaw*.35)@inn@RX(-t); G['shin'+s]=RY(sg*6.0)@RX(-(t-k)); G['foot'+s]=RY(sg*2)@RX(f); G['toe'+s]=RX(f-(30*max(0,math.sin(2*pi*(q-.13)))**2 if .13<q<.63 else 0))
-    C=RZ(-yaw*1.3)@RX(12); a=c1*52; G['clav.L']=G['chest']@RY(-3)@RZ(-7*c1); u=C@np.array([.24,-math.sin(D(a-10)),-math.cos(D(a-10))]); G['uarm.L']=aim('uarm.L',u,[0,1,.25],[0,1,.2]); e=D(a+88+14*c1); G['farm.L']=aim('farm.L',C@np.array([-.20,-math.sin(e),-math.cos(e)]),[0,1,.8],[0,1,.5]); G['hand.L']=G['farm.L']@RX(4)
-    # sağ kol: dirsek bükülü pompalar, namlu dik ve hafif önde; bilek kolun salınımını söndürür
-    b=-c1*34; G['clav.R']=G['chest']@RY(4)@RZ(5*c1); G['uarm.R']=aim('uarm.R',C@np.array([-.40,-math.sin(D(b-8)),-math.cos(D(b-8))]),[0,1,.25],[0,1,.2]); f=D(b*.75+74); G['farm.R']=aim('farm.R',C@np.array([-.22,-math.sin(f),-math.cos(f)]),[0,1,.6],[0,1,.5]); G['hand.R']=C@grip_rot([-.30,-.36-.16*c1,.86],[-.10,-.90,-.40])
-    return G,.090*max(0,math.sin(4*pi*(p-.31)))
+        q=(p+o)%1; t,k,f=thigh(q),knee(q),foot(q); sg=1 if s=='.L' else -1; inn=RY(sg*7.0)
+        G['thigh'+s]=RZ(yaw*.35)@inn@RX(-t); G['shin'+s]=RY(sg*5.5)@RX(-(t-k)); G['foot'+s]=RY(sg*2)@RX(f); G['toe'+s]=RX(f-(34*max(0,math.sin(2*pi*(q-.11)))**2 if .11<q<.61 else 0))
+    # kollar: dirsek geriye omuz hizasına kadar çekilir, el önde çene hizasına çıkar; dirsek öndeyken kapanır, arkadayken açılır
+    C=RZ(-yaw*1.35)@RX(10); a=c1*60-8; G['clav.L']=G['chest']@RY(-4)@RZ(-10*c1); G['uarm.L']=aim('uarm.L',C@np.array([.34,-math.sin(D(a)),-math.cos(D(a))]),[0,1,.25],[0,1,.2]); e=D(a+92+20*c1); G['farm.L']=aim('farm.L',C@np.array([-.16-.12*c1,-math.sin(e),-math.cos(e)]),[0,1,.8],[0,1,.5]); G['hand.L']=G['farm.L']@RX(4)
+    b=-c1*47-6; G['clav.R']=G['chest']@RY(5)@RZ(8*c1); G['uarm.R']=aim('uarm.R',C@np.array([-.44,-math.sin(D(b)),-math.cos(D(b))]),[0,1,.25],[0,1,.2]); f=D(b*.80+80); G['farm.R']=aim('farm.R',C@np.array([-.20,-math.sin(f),-math.cos(f)]),[0,1,.6],[0,1,.5]); G['hand.R']=C@grip_rot([-.34,-.34-.20*c1,.84],[-.10,-.90,-.40])
+    return G,.115*max(0,math.sin(2*pi*((p%.5)-.27)/.46)) if .27<(p%.5)<.5 else 0.
 def pose_walk(p):
     G={}; s1=math.sin(2*pi*p); c1=math.cos(2*pi*p); yaw=7*c1
     G['hips']=RZ(yaw)@RX(1)@RY(2.4*math.sin(2*pi*p+.5)); G['spineA']=RZ(yaw*.2)@RX(4); G['spineB']=RZ(-yaw*.5)@RX(6); G['chest']=RZ(-yaw*1.0)@RX(6)@RY(-1.2*s1); G['neck']=RZ(-yaw*.4)@RX(4); G['head']=RX(1+.8*math.sin(4*pi*p))
@@ -92,7 +92,7 @@ for pb in ro.pose.bones: pb.rotation_mode='QUATERNION'
 from scipy.ndimage import gaussian_filter1d
 def smooth_run(n,low,pose_run=None,amp=.024):   # kalça tek bir yumuşak yay çizer (adım başına bir iniş çıkış), ayaklar iki kemikli IK ile yere basar
     F=[pose_run(f/n) for f in range(n)]; MP=[solve(G) for G,_ in F]; dz=np.array([-low[i]+F[i][1] for i in range(n)]); p=np.arange(n)/n; c=np.fft.rfft(dz)/n
-    a=2*np.abs(c[2]); ph=np.angle(c[2]); hz=dz.mean()+.012+min(amp,a)*np.cos(4*pi*p+ph); out=[]; T={}
+    a=2*np.abs(c[2]); ph=np.angle(c[2]); dx=-(.026 if amp>.03 else .016)*np.cos(2*pi*(p-(.135 if amp>.03 else .30))); hz=dz.mean()+.012+min(amp,a)*np.cos(4*pi*p+ph); out=[]; T={}
     for s in('.L','.R'):
         A=np.array([MP[i][1]['foot'+s]+[0,0,dz[i]] for i in range(n)]); T[s]=np.stack([gaussian_filter1d(A[:,k],1.1,mode='wrap') for k in range(3)],1)
     def turn(a,b):
@@ -100,29 +100,29 @@ def smooth_run(n,low,pose_run=None,amp=.024):   # kalça tek bir yumuşak yay ç
     for i in range(n):
         G=F[i][0]; M,P=MP[i]
         for s in('.L','.R'):
-            H=P['thigh'+s]+[0,0,hz[i]]; K0=P['shin'+s]+[0,0,dz[i]]; A0=P['foot'+s]+[0,0,dz[i]]; H0=P['thigh'+s]+[0,0,dz[i]]; t=T[s][i].copy(); l1=np.linalg.norm(K0-H0); l2=np.linalg.norm(A0-K0); D_=t-H; d=np.linalg.norm(D_)
+            H=P['thigh'+s]+[dx[i],0,hz[i]]; K0=P['shin'+s]+[0,0,dz[i]]; A0=P['foot'+s]+[0,0,dz[i]]; H0=P['thigh'+s]+[0,0,dz[i]]; t=T[s][i].copy(); l1=np.linalg.norm(K0-H0); l2=np.linalg.norm(A0-K0); D_=t-H; d=np.linalg.norm(D_)
             if d>(l1+l2)*.992: D_*=(l1+l2)*.992/d; d=(l1+l2)*.992
             u=D_/d; pl=K0-H0; pl=pl-u*(pl@u)
             if np.linalg.norm(pl)<.03: pl=np.array([0,-1.,0])-u*(-u[1])
             pl/=np.linalg.norm(pl); ca=np.clip((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1); K1=H+u*l1*ca+pl*l1*math.sqrt(1-ca*ca); A1=H+u*d
             G['thigh'+s]=turn(K0-H0,K1-H)@M['thigh'+s]; G['shin'+s]=turn(A0-K0,A1-K1)@M['shin'+s]; G['foot'+s]=M['foot'+s]; G['toe'+s]=M['toe'+s]
-        out.append((G,hz[i]))
+        out.append((G,(hz[i],dx[i])))
     print('kalça yayı',np.round([hz.min(),hz.max()],3),'eski',np.round([dz.min(),dz.max()],3)); return out
 ro.animation_data_create(); meta={}
 for name,fn,n in(('run',pose_run,40),('walk',pose_walk,64),('fall',pose_fall,60),('tuck',pose_tuck,12),('land',pose_land,12),('idle',pose_idle,144),('air',pose_air,60),('sky',pose_sky,72),('push',pose_push,72),('slam',pose_slam,72)):
     act=bpy.data.actions.new(name); ro.animation_data.action=act; low=[];last={}; feet=[]
     for f in range(n+1):
         G,fl=fn(f/n); M,P=solve(G); low.append(sole(M,P)); 
-    low=np.array(low); SR=smooth_run(n,low,fn,.024 if name=='run' else .014) if name in('run','walk') else None
+    low=np.array(low); SR=smooth_run(n,low,fn,.036 if name=='run' else .014) if name in('run','walk') else None
     for f in range(n+1):
-        G,fl=fn(f/n) if SR is None else SR[f%n]; M,P=solve(G); dz=(fl if SR is not None else -low[f%n]+fl) if fl is not None else 0.; feet.append((P['foot.R'][1],(P['foot.R'][2]+dz)))
+        G,fl=fn(f/n) if SR is None else SR[f%n]; M,P=solve(G); dx_=fl[1] if SR is not None else 0.; dz=(fl[0] if SR is not None else -low[f%n]+fl) if fl is not None else 0.; feet.append((P['foot.R'][1],(P['foot.R'][2]+dz)))
         for b in M:
             pb=ro.pose.bones[b]; R0=np.array(pb.bone.matrix_local.to_3x3()); pg=M[par[b]] if par[b] else np.eye(3); q=Matrix(R0.T@pg.T@M[b]@R0).to_quaternion()
             if b in last and last[b].dot(q)<0: q=-q
             last[b]=q; pb.rotation_quaternion=q; pb.keyframe_insert('rotation_quaternion',frame=f)
-            if b=='hips': pb.location=Matrix(R0.T)@Vector((0,0,dz)); pb.keyframe_insert('location',frame=f)
+            if b=='hips': pb.location=Matrix(R0.T)@Vector((dx_,0,dz)); pb.keyframe_insert('location',frame=f)
     if name in('run','walk'):
-        y=np.array([a for a,_ in feet[:n]]); v=[(y[(i+1)%n]-y[i])*60 for i in range(2,11)]; meta[name+'Speed']=float(np.mean(v)); print('ayak hızı',v)
+        y=np.array([a for a,_ in feet[:n]]); v=[(y[(i+1)%n]-y[i])*60 for i in range(2,9)]; meta[name+'Speed']=float(np.mean(v)); print('ayak hızı',v)
     tr=ro.animation_data.nla_tracks.new(); tr.name=name; tr.strips.new(name,0,act); tr.mute=False; ro.animation_data.action=None
 m=json.load(open(f'work/hero{SFX}_meta.json')); m|=meta; json.dump(m,open(f'work/hero{SFX}_meta.json','w'))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'work/hero{SFX}_anim.blend'))
