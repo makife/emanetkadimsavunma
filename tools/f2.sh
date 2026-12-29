@@ -1,0 +1,3 @@
+cd /home/claude/game; q=${1:-2};w=${2:-1280};h=${3:-720}
+tools/g.sh $q $w $h b0 "run(40)" b1 "document.getElementById('start').onclick();g.wave=1;g.left=0;run(20);g.in.y=1;g.in.x=.25;run(40)" b2 "g.in.x=0;g.in.y=0;g.pos.set(.6,0,8.6);g.vel.set(0,0,0);for(let i=0;i<4;i++)g.spawn();var E=g.pool;run(40);E[0].p.set(0,1.6,6.6);E[1].p.set(1.6,1.7,6.2);E[2].p.set(-3,2,3.4);run(2);g.attack();run(10)" b3 "run(5)" b4 "run(26)" b5 "g.pos.set(-6,0,7.5);g.yaw=-.9;g.in.y=1;run(50);g.in.y=0" 2>&1 | grep -E '^b|rr|ERR' 
+cd shots; [ $w -lt $h ] && F="hstack=6" || F="[0][1][2]hstack=3[a];[3][4][5]hstack=3[b];[a][b]vstack,scale=2400:-1"; ffmpeg -loglevel error -y -i b0.jpg -i b1.jpg -i b2.jpg -i b3.jpg -i b4.jpg -i b5.jpg -filter_complex "$F" -q:v 3 b.jpg

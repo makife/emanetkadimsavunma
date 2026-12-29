@@ -1,0 +1,3 @@
+#!/bin/bash
+# g.sh q w h  ad js ...
+cd /home/claude/game; q=$1;w=$2;h=$3;shift 3; timeout 500 node tools/shot.mjs $w $h $q "$@" 2>&1 | grep -v -i -E 'font|TUNNEL'

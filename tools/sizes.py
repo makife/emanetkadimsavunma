@@ -1,0 +1,2 @@
+import os,re,json
+sz={f:os.path.getsize('assets/'+f) for f in sorted(os.listdir('assets'))}; h=open('index.html').read(); h=re.sub(r'ASSET_BYTES=\{.*?\}<','ASSET_BYTES='+json.dumps(sz,separators=(',',':'))+'<',h); open('index.html','w').write(h); print(sum(sz.values())/1e6,'MB')

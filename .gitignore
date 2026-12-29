@@ -1,0 +1,34 @@
+node_modules/
+work/
+shots/
+__pycache__/
+*.apk
+*.aab
+*.zip
+*.mp3
+.DS_Store
+# imza ve gizli anahtarlar asla repoya girmez
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+keystore.properties
+keystore-parola.txt
+github-sirlari.txt
+# derlemede üretilenler
+android/build/
+mobil/www/
+mobil/.apk/
+mobil/android/.gradle/
+mobil/android/build/
+mobil/android/app/build/
+mobil/android/local.properties
+mobil/android/app/src/main/assets/public/
+mobil/android/app/src/main/assets/capacitor.*.json
+mobil/android/capacitor-cordova-android-plugins/
+mobil/ios/App/App/public/
+mobil/ios/App/App/capacitor.config.json
+mobil/ios/App/App/config.xml
+mobil/ios/App/CapApp-SPM/symlinks/
+mobil/ios/capacitor-cordova-ios-plugins/

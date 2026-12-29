@@ -1,0 +1,1 @@
+import {open} from './browser.mjs'; import fs from 'fs'; for(const m of (process.argv[2]||"0,1,2,3,4,5").split(",")){const {p,close}=await open('work/sky.html?m='+m); await p.waitForFunction('window.rdy'); fs.writeFileSync(`/home/claude/game/work/sky${m}.f32`,Buffer.from(await p.evaluate('out()'),'base64')); await close();}

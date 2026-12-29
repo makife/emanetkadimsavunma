@@ -1,0 +1,3 @@
+import fs from 'fs'; import {FACES,parts,sculpt,tone} from '../src/faces.js'; const d=JSON.parse(fs.readFileSync('/tmp/yz.json')),n=d.P.length/3,P=Float32Array.from(d.P),C=Float32Array.from(d.C),N=new Float32Array(n*3),a=FACES[d.i];
+if(d.head){const A=parts(P,C,d.I,n),J=sculpt(A,P,N,C,d.I,a,d.w),k=new Uint8Array(n);for(const x of J)k[x]=1;for(let i=0;i<n;i++)if(!k[i]){P[i*3]=0;P[i*3+1]=1.5;P[i*3+2]=0}}else{const t=tone(a);for(let i=0;i<n;i++)if(C[i*3]>.1&&C[i*3]>C[i*3+2]*1.35)for(let u=0;u<3;u++)C[i*3+u]*=t[u]}
+fs.writeFileSync('/tmp/yz2.json',JSON.stringify({P:Array.from(P),C:Array.from(C)}));

@@ -1,0 +1,161 @@
+name: Derle ve mağazaya gönder
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      gonder:
+        description: Mağaza test kanallarına gönder
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: magaza-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  denetim:
+    name: Denetim
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      derleme: ${{ steps.no.outputs.derleme }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --omit=dev
+      - name: Oyun kodunu sözdizimi için denetle
+        run: for f in src/*.js; do cp "$f" /tmp/d.mjs; node --check /tmp/d.mjs || { echo "::error file=$f::sözdizimi hatası"; exit 1; }; done
+      - name: Gizli dosya sızmış mı
+        run: if git ls-files | grep -E '\.(keystore|jks|p8|p12|mobileprovision)$|keystore\.properties$|parola'; then echo "::error::Gizli dosya repoda"; exit 1; fi
+      - run: node tools/www.mjs /tmp/www
+      - name: Derleme numarası
+        id: no
+        run: echo "derleme=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Android
+    needs: denetim
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DERLEME_NO: ${{ needs.denetim.outputs.derleme }}
+      REVENUECAT_ANDROID: ${{ vars.REVENUECAT_ANDROID }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: '**/package-lock.json' }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci --omit=dev
+      - run: npm ci
+        working-directory: mobil
+      - run: node www.mjs && npx cap sync android
+        working-directory: mobil
+      - name: İmza anahtarını hazırla
+        id: imza
+        env:
+          ANAHTAR: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PAROLA: ${{ secrets.ANDROID_KEYSTORE_PAROLA }}
+        run: |
+          if [ -z "$ANAHTAR" ] || [ -z "$PAROLA" ]; then
+            echo "var=hayir" >> "$GITHUB_OUTPUT"; echo "::warning::Android imza anahtarı eklenmemiş, yalnız deneme APK'sı üretilecek"; exit 0
+          fi
+          printf %s "$ANAHTAR" | base64 -di > "$RUNNER_TEMP/anahtar.keystore"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=usturlap\nkeyPassword=%s\n' "$RUNNER_TEMP/anahtar.keystore" "$PAROLA" "$PAROLA" > mobil/android/keystore.properties
+          echo "var=evet" >> "$GITHUB_OUTPUT"
+      - name: İmzalı AAB ve APK
+        if: steps.imza.outputs.var == 'evet'
+        run: bash ./gradlew --no-daemon bundleRelease assembleRelease
+        working-directory: mobil/android
+      - name: Deneme APK'sı
+        if: steps.imza.outputs.var != 'evet'
+        run: bash ./gradlew --no-daemon assembleDebug
+        working-directory: mobil/android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: emanet-android-${{ needs.denetim.outputs.derleme }}
+          path: |
+            mobil/android/app/build/outputs/bundle/release/*.aab
+            mobil/android/app/build/outputs/apk/**/*.apk
+          retention-days: 14
+          if-no-files-found: error
+      - name: Google Play'e gönder
+        if: steps.imza.outputs.var == 'evet' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.gonder)
+        env:
+          PLAY_HESAP: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_KANAL: ${{ vars.PLAY_KANAL || 'internal' }}
+        run: |
+          if [ -z "$PLAY_HESAP" ]; then echo "::warning::PLAY_SERVICE_ACCOUNT_JSON yok, Google Play'e gönderilmedi"; exit 0; fi
+          node mobil/play.mjs mobil/android/app/build/outputs/bundle/release/app-release.aab
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP/anahtar.keystore" mobil/android/keystore.properties
+
+  ios:
+    name: iOS
+    needs: denetim
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DERLEME_NO: ${{ needs.denetim.outputs.derleme }}
+      REVENUECAT_IOS: ${{ vars.REVENUECAT_IOS }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: '**/package-lock.json' }
+      - run: npm ci --omit=dev
+      - run: npm ci
+        working-directory: mobil
+      - run: node www.mjs && npx cap sync ios
+        working-directory: mobil
+      - name: Arşivle
+        run: |
+          xcodebuild -version
+          SURUM=$(node -p "require('./mobil/package.json').version")
+          set -o pipefail
+          xcodebuild archive -project mobil/ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Emanet.xcarchive" \
+            MARKETING_VERSION="$SURUM" CURRENT_PROJECT_VERSION="$DERLEME_NO" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee "$RUNNER_TEMP/arsiv.log" | grep -E 'error:|warning: .*App/|ARCHIVE|BUILD' || { tail -60 "$RUNNER_TEMP/arsiv.log"; exit 1; }
+      - name: İmzala ve TestFlight'a gönder
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.gonder)
+        env:
+          ANAHTAR: ${{ secrets.APPSTORE_API_KEY_P8 }}
+          ANAHTAR_NO: ${{ secrets.APPSTORE_API_KEY_ID }}
+          YAYINCI: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          TAKIM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$ANAHTAR" ] || [ -z "$ANAHTAR_NO" ] || [ -z "$YAYINCI" ] || [ -z "$TAKIM" ]; then
+            echo "::warning::App Store Connect anahtarları eklenmemiş, uygulama derlendi ama TestFlight'a gönderilmedi"; exit 0
+          fi
+          P8="$RUNNER_TEMP/AuthKey_$ANAHTAR_NO.p8"; printf '%s\n' "$ANAHTAR" > "$P8"
+          cat > "$RUNNER_TEMP/gonder.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$TAKIM</string>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+          <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Emanet.xcarchive" -exportPath "$RUNNER_TEMP/cikti" \
+            -exportOptionsPlist "$RUNNER_TEMP/gonder.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath "$P8" -authenticationKeyID "$ANAHTAR_NO" -authenticationKeyIssuerID "$YAYINCI"
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

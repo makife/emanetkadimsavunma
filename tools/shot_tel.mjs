@@ -1,0 +1,6 @@
+import {open} from './browser.mjs';
+// node shot.mjs out w h q "js" [out2 "js2" ...]
+const [w,h,q,...r]=process.argv.slice(2); const {p,close}=await open('index.html?test&tel&q='+q,+w,+h,+(process.env.DPR||1)); try{ await p.waitForFunction('window.__ready||/yüklenemedi|desteklemiyor/.test(document.getElementById("msg").textContent)');
+ if(!process.env.UI) await p.addStyleTag({content:'.ui{display:none!important}'});
+ for(let i=0;i<r.length;i+=2){ const t=Date.now(); const o=await p.evaluate(`(async()=>{const D=dbg,g=D.game;const view=(p,l,f=55)=>{g.free=1;D.cam.fov=f;D.cam.updateProjectionMatrix();D.cam.position.set(...p);D.cam.lookAt(...l)};const run=(n,dt=1/60)=>{for(let i=0;i<n;i++)D.step(dt)};${r[i+1]};const nan=()=>{const R=D.renderer,t=D.post.comp;if(D.post.small)return -1;const a=new Uint16Array(t.width*t.height*4);R.readRenderTargetPixels(t,0,0,t.width,t.height,a);let n=0;for(let i=0;i<a.length;i++)if((a[i]&0x7c00)===0x7c00)n++;return n};D.draw();for(let i=0;i<${+(process.env.ACC||0)};i++){D.step(1/60);D.draw()};return JSON.stringify([D.renderer.info.render.calls,D.renderer.info.render.triangles,'nan',nan()])})()`); await p.screenshot({path:`/home/claude/game/shots/${r[i]}.jpg`,type:'jpeg',quality:88}); console.log(r[i],o,Date.now()-t,'ms'); }
+}catch(e){console.log('ERR',e.message.slice(0,600))} await close();

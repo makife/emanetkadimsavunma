@@ -1,0 +1,4 @@
+import {open} from './browser.mjs';
+for(const q of process.argv.slice(2)){ const {p,close}=await open('work/v1/index.html?test&q='+q,412,915); await p.waitForFunction('window.__ready');
+ const r=await p.evaluate(`(()=>{const D=dbg,g=D.game,gl=D.renderer.getContext(),px=new Uint8Array(4),out={};document.getElementById('start').onclick();for(let i=0;i<5;i++)g.spawn();for(let i=0;i<150;i++)D.step(1/60);
+ const sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const m=()=>{const a=[];for(let i=0;i<9;i++){D.step(1/60);const t=performance.now();D.draw();sync();a.push(performance.now()-t)}a.sort((x,y)=>x-y);return Math.round(a[4])};m();out.oyun=m();out.cizim=D.renderer.info.render.calls;out.ucgen=D.renderer.info.render.triangles;out.boyut=D.renderer.domElement.width+'x'+D.renderer.domElement.height;return JSON.stringify(out)})()`); console.log('q'+q,r); await close(); }
