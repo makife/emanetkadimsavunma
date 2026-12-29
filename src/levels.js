@@ -30,6 +30,8 @@ export const PLACES = [
   { name: 'Otağ-ı Hümâyun', task: 'Zafer kösünü susturtma', obj: 'Zafer kösü', env: 'env28.json', sky: 27, core: [0, 2.3, 0], col: [1, .62, .25], cube: [2.8, 2.6, 2.8], wet: 0, sea: 2, seaY: -40, near: 3.4, minR: 2.7, floor: -.4, gates: [.62, -.62, 1.4, -1.4, 2.2, -2.2], alt: [2.9, -2.9], jit: .07, r0: 21, bound: 12.0, start: [0, 8.4], fly: 3.2, la: 2.1, lb: 2.2, gl: [.7, .45, .2], ter: 'lawn', grd: [.20, .20, .075, 1], plant: [.95, 1.05, .6] },
   { name: 'Pîrî Reis Haritahanesi', task: 'Dünya küresini kaptırma', obj: 'Dünya küresi', env: 'env29.json', sky: 28, core: [0, 2.1, 0], col: [1, .80, .46], cube: [2.8, 3.4, 2.8], wet: 0, sea: 2, seaY: -30, near: 3.6, minR: 2.65, floor: -.4, gates: [.785, -.785, 2.356, -2.356], alt: [.785, -.785, 2.356, -2.356], jit: .07, sy: 1.6, la: 3.4, lb: 19, ha: [2.6, 2.0, 1.4], gl: [1.2, .9, .5], r0: 19, bound: 12.7, start: [0, 8.4] },
   { name: 'Haliç Zinciri', task: 'Zinciri kopartma', obj: 'Zincir bocurgatı', env: 'env30.json', sky: 29, core: [0, 2.6, 0], col: [1, .66, .30], cube: [2.8, 3, 2.8], wet: .6, sea: 1, seaY: -1.7, near: 3.4, minR: 2.55, floor: -.4, gates: [1.12, -1.12, 1.9, -1.9, 2.65, -2.65], alt: [2.25, -2.25], jit: .05, r0: 21, bound: 12.4, start: [0, 8.2], fly: 2.8, la: 1.5, lb: 2.2, ha: [.9, .9, 1.05] }];
+// mekân başına pozlama çarpanı (ölçülerek ayarlandı: tools/isik.mjs)
+export const ISIK = [1.22, 1.3, 1.75, 1, 1.31, 1, 1, 1.04, 1, 1.24, 1.22, 1.11, 1.11, 1.24, 1.44, 1.56, 1.08, 1.16, 1.07, 0.95, 1.04, 1, 1, 1, 1.27, 0.94, 1, 1.75, 1, 1.17];
 export const WAVES = 4; // mekân başına dalga, sonuncusunda dev gelir
 export const BOONS = [
   { id: 'dmg', t: 'Bilenmiş çelik', d: 'Vuruşlar yüzde 50 daha güçlü', f: g => g.up.dmg += .5 },

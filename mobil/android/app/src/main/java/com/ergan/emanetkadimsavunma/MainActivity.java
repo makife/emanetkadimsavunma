@@ -1,4 +1,4 @@
-package com.usturlap.game;
+package com.ergan.emanetkadimsavunma;
 
 import android.os.Bundle;
 import android.view.WindowManager;

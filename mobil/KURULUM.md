@@ -16,7 +16,7 @@ App Store Connect ve Google Play Console'da aynı kimliklerle "tüketilebilir" �
 | baslangic_paketi | 5.000 akçe, Yeniçeri, her azıktan 2 |
 
 ## 2. RevenueCat
-1. Yeni proje aç, App Store ve Play Store uygulamalarını ekle (paket adı: `com.usturlap.game`).
+1. Yeni proje aç, App Store ve Play Store uygulamalarını ekle (paket adı: `com.ergan.emanetkadimsavunma`).
 2. Ürünleri içeri al. Google ürünlerini "consumable" işaretle. Bu işaret olmazsa aynı paket ikinci kez alınamaz.
 3. İki genel SDK anahtarını `REVENUECAT_IOS` ve `REVENUECAT_ANDROID` değişkenlerine (bilgisayarda derliyorsan `ayar.json` içine) yaz (`appl_` ve `goog_` ile başlar).
 
@@ -39,7 +39,7 @@ Aynı sayfada **Variables** (gizli değil, isteğe bağlı): `REVENUECAT_IOS`, `
 
 İlk seferde elle yapılacaklar:
 1. Play Console'da uygulamayı aç ve ilk AAB'yi elle yükle. Dosya, Actions çalışmasının altındaki `emanet-android-…` paketinde.
-2. developer.apple.com'da `com.usturlap.game` kimliğini In-App Purchase açık olarak kaydet, App Store Connect'te uygulamayı aç.
+2. developer.apple.com'da `com.ergan.emanetkadimsavunma` kimliğini In-App Purchase açık olarak kaydet, App Store Connect'te uygulamayı aç.
 
 ## Bilgisayarda derleme
 

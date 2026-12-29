@@ -1,4 +1,4 @@
-package com.usturlap.game;
+package com.ergan.emanetkadimsavunma;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;

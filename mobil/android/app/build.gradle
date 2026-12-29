@@ -12,12 +12,12 @@ def anahtarDosya = rootProject.file('keystore.properties')
 if (anahtarDosya.exists()) anahtarDosya.withInputStream { anahtar.load(it) }
 
 android {
-    namespace = "com.usturlap.game"
+    namespace = "com.ergan.emanetkadimsavunma"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.usturlap.game"
+        applicationId "com.ergan.emanetkadimsavunma"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode((System.getenv("DERLEME_NO") ?: "16") as int)
+        versionCode((System.getenv("DERLEME_NO") ?: "17") as int)
         versionName(new groovy.json.JsonSlurper().parse(rootProject.file("../package.json")).version)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

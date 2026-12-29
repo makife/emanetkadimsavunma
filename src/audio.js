@@ -67,6 +67,13 @@ export class Sfx {
   land(v, g, water) { const p = this.hd(g); if (water) this.play('suya', { p, v: 1, pri: 1 }); else this.play(v > 9 ? 'inagir' : 'in', { p, v: cl(.45 + v * .07, .5, 1.05), pri: 1 }); this.play('tec', { p, v: .7 }); }
   // --- çevre ve oyun akışı
   stone(v, p) { this.play(v >= 9 ? 'tas' : 'kirinti', { p, v: cl(v * .13, .25, .9), gap: .05, j: .12 }); }
+  // --- düşman ateşi ve savaşçının yarası
+  kur(e) { this.play('hirla', { p: e.p, v: 1.1, r: 1.7, gap: .1, pri: 2 }); this.play('kure', { p: e.p, v: .7, r: .6, gap: .1 }); }
+  atis(s, p, v = 1) { this.play(s, { p, v, gap: .04, pri: 2 }); this.play('sw_hafif', { p, v: .6, r: .8, gap: .04 }); }
+  cevir(p) { this.play('v_demir', { p, v: 1.15, r: 1.25, gap: .04, pri: 4 }); this.play('parilti', { p, v: .9, gap: .05, pri: 2 }); }
+  vuruldu(g, s) { const p = this.hd(g); this.play('v_ezik', { p, v: .8 + .3 * s, r: .9, gap: .08, pri: 4 }); this.man(g, 'vur', 1.1); this.duck(.55, .12, .4); }
+  diz(g) { const p = this.hd(g); this.play('inagir', { p, v: 1.1, r: .8, pri: 5 }); this.play('tec', { p, v: 1 }); this.man(g, 'guc', 1.1); this.duck(.25, .7, 1); }
+  dev(e) { this.play('hirla', { p: e.p, v: 1.5, r: .42, j: .03, pri: 5, w: .8 }); this.play('sok_dol', { p: e.p, v: .9, r: .75, pri: 4 }); this.duck(.45, .5, .8); }
   hurt() { this.play('emanet', { p: { x: 0, y: 1.5, z: 0 }, v: 1.35, w: .5, pri: 5 }); this.duck(.25, .5, .9); }
   sting(k) { this.play(k, { bus: this.st, j: 0, w: 0, pri: 5 }); if (this.c) this.to(this.mus.gain, (this.mv / 10) ** 1.6 * .22, .08); clearTimeout(this.sti); this.sti = setTimeout(() => this.mvol(this.mv), { dalga: 1800, zafer: 5200, yenilgi: 7000, lutuf: 2600, basarim: 2000 }[k]); }
   // --- arayüz

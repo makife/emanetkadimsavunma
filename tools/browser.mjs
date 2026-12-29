@@ -1,5 +1,5 @@
 import {chromium} from 'playwright-core'; import http from 'http'; import fs from 'fs'; import path from 'path';
-const root='/home/claude/game'; const T={html:'text/html',js:'text/javascript',mjs:'text/javascript',jpg:'image/jpeg',webp:'image/webp',png:'image/png'};
+const root=process.env.ROOT||'/home/claude/game'; const T={html:'text/html',js:'text/javascript',mjs:'text/javascript',jpg:'image/jpeg',webp:'image/webp',png:'image/png'};
 export async function open(url,w=1280,h=720,dpr=1){
   const srv=http.createServer((q,s)=>{const p=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(p,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[p.split('.').pop()]||'application/octet-stream'});s.end(d)})}).listen(0);
   const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--use-gl=angle','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox']});
