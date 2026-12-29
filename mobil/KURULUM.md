@@ -35,7 +35,7 @@ Repo > Settings > Secrets and variables > Actions > **Secrets**:
 | APPSTORE_API_ISSUER_ID | Aynı sayfadaki Issuer ID |
 | APPLE_TEAM_ID | developer.apple.com > Membership, 10 karakterli Team ID |
 
-Aynı sayfada **Variables** (gizli değil, isteğe bağlı): `REVENUECAT_IOS`, `REVENUECAT_ANDROID`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PLAY_KANAL` (boşsa `internal`).
+Aynı sayfada **Variables** (gizli değil, isteğe bağlı): `REVENUECAT_IOS`, `REVENUECAT_ANDROID`, `SUNUCU_URL`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `PLAY_KANAL` (boşsa `internal`).
 
 İlk seferde elle yapılacaklar:
 1. Play Console'da uygulamayı aç ve ilk AAB'yi elle yükle. Dosya, Actions çalışmasının altındaki `emanet-android-…` paketinde.
@@ -52,5 +52,5 @@ Aynı sayfada **Variables** (gizli değil, isteğe bağlı): `REVENUECAT_IOS`, `
 ## 4. Dene
 Android: Play Console'da iç test kanalına yükle, hesabını lisanslı test kullanıcısı yap. iOS: TestFlight veya Sandbox hesabı.
 
-## 5. Herkese açık sıralama (isteğe bağlı)
-Supabase'de `siralama.sql` dosyasını çalıştır, proje adresini ve anon anahtarını `SUPABASE_URL` ve `SUPABASE_ANON_KEY` değişkenlerine yaz. Boş kalırsa oyunda yalnız haftalık lig görünür. Oyuncu adı sunucuya gittiği için mağazaların gizlilik formunda bunu belirt.
+## 5. Hesap, bulut kaydı ve çevrimiçi sıralama
+Sunucu `sunucu/` klasöründe, kurulumu `sunucu/KURULUM.md` dosyasında. `SUNUCU_URL` boş kalırsa oyunda giriş ve herkese açık sıralama görünmez.

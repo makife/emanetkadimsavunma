@@ -9,6 +9,6 @@ export function tablo(L, ad, c, frac) { const R = rakipler(L.w, L.t, frac); R.pu
 export const frac = (d = new Date()) => 1 - kalan(d) / 168;
 export const nisan = (win, s, md, dv, wl) => win ? 20 + s * 10 + md * 15 + Math.min(dv - 1, 10) * 5 : wl * 3; // oyun başına nişan
 export const odul = (sira, t) => (sira === 1 ? 600 : sira === 2 ? 400 : sira === 3 ? 300 : sira <= 5 ? 200 : 60) * (t + 1);
-// --- çevrimiçi: ayar girilmişse çalışır (mobil/ayar.json → window.USTURLAP.siralama)
-const cfg = () => window.USTURLAP?.siralama, cagir = async (f, b) => { const c = cfg(); const r = await fetch(`${c.url}/rest/v1/rpc/${f}`, { method: 'POST', headers: { apikey: c.anahtar, Authorization: 'Bearer ' + c.anahtar, 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); if (!r.ok) throw Error('Sunucu ' + r.status); const t = await r.text(); return t ? JSON.parse(t) : null; };
-export const cevrim = { acik: () => !!(cfg()?.url && cfg()?.anahtar), yaz: (kim, ad, p, dv, chain) => cagir('skor_yaz', { p_id: kim.id, p_sir: kim.sir, p_ad: ad, p_hafta: hafta(), p_puan: p, p_devir: dv, p_sefer: chain }), liste: kim => cagir('siralama', { p_id: kim.id, p_hafta: hafta() }) };
+// --- çevrimiçi: sunucu adresi girilmişse çalışır (mobil/ayar.json → window.USTURLAP.sunucu)
+const cagir = async (yol, b) => { const { hesap } = await import('./hesap.js'); return hesap.cagir('POST', yol, b); };
+export const cevrim = { acik: () => !!window.USTURLAP?.sunucu, yaz: (kim, ad, p, dv, chain) => cagir('/skor', { id: kim.id, sir: kim.sir, ad, hafta: hafta(), puan: p, devir: dv, sefer: chain }), liste: kim => cagir('/siralama', { id: kim.id, hafta: hafta() }).then(r => r.liste) };

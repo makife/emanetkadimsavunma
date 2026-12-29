@@ -1,3 +1,27 @@
-{ "appId": "com.ergan.emanetkadimsavunma", "appName": "Emanet: Kadim Savunma", "webDir": "www", "backgroundColor": "#16110dff",
-  "server": { "hostname": "usturlap.local", "androidScheme": "https" },
-  "ios": { "contentInset": "never", "scrollEnabled": false }, "android": { "allowMixedContent": false } }
+{
+  "appId": "com.ergan.emanetkadimsavunma",
+  "appName": "Emanet: Kadim Savunma",
+  "webDir": "www",
+  "backgroundColor": "#16110dff",
+  "server": {
+    "hostname": "usturlap.local",
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "apple": true,
+        "facebook": false,
+        "twitter": false
+      }
+    }
+  }
+}

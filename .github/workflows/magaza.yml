@@ -36,6 +36,9 @@ jobs:
       - name: Gizli dosya sızmış mı
         run: if git ls-files | grep -E '\.(keystore|jks|p8|p12|mobileprovision)$|keystore\.properties$|parola'; then echo "::error::Gizli dosya repoda"; exit 1; fi
       - run: node tools/www.mjs /tmp/www
+      - name: Sunucuyu sına
+        run: npm ci && npm test
+        working-directory: sunucu
       - name: Derleme numarası
         id: no
         run: echo "derleme=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
@@ -48,8 +51,9 @@ jobs:
     env:
       DERLEME_NO: ${{ needs.denetim.outputs.derleme }}
       REVENUECAT_ANDROID: ${{ vars.REVENUECAT_ANDROID }}
-      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      SUNUCU_URL: ${{ vars.SUNUCU_URL }}
+      GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+      GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -109,8 +113,9 @@ jobs:
     env:
       DERLEME_NO: ${{ needs.denetim.outputs.derleme }}
       REVENUECAT_IOS: ${{ vars.REVENUECAT_IOS }}
-      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      SUNUCU_URL: ${{ vars.SUNUCU_URL }}
+      GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+      GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -153,6 +158,8 @@ jobs:
           <key>uploadSymbols</key><true/>
           </dict></plist>
           PLIST
+          # arşiv imzasız derlenir; Apple ile giriş yetkisi dışa aktarmada korunsun diye geçici imzayla eklenir
+          codesign --force --sign - --entitlements mobil/ios/App/App/App.entitlements --generate-entitlement-der "$RUNNER_TEMP/Emanet.xcarchive/Products/Applications/App.app"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Emanet.xcarchive" -exportPath "$RUNNER_TEMP/cikti" \
             -exportOptionsPlist "$RUNNER_TEMP/gonder.plist" -allowProvisioningUpdates \
             -authenticationKeyPath "$P8" -authenticationKeyID "$ANAHTAR_NO" -authenticationKeyIssuerID "$YAYINCI"

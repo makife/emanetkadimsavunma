@@ -31,11 +31,16 @@ export const S = fresh();
   if (o) { Object.assign(S, def, o); for (const k of ['sel', 'st', 'set']) S[k] = { ...def[k], ...o[k] }; }
   else { let g = null; try { g = JSON.parse(L.get('usturlap-gear')); } catch { } // 1.6 kaydı: açılmış karakter, silah ve mekânlar korunur
     if (g?.m) { [1, 2, 4, 6].forEach((lv, i) => { if (lv <= g.m) S.c[i] = 1; }); for (let i = 0; i < 6; i++) { if (i < g.m) S.w[i] = 1; S.pl[i] ||= { s: [0, 0, 0], b: 0 }; } for (const p of POW) S.p[p.id] = 1; S.coin = 1000; S.sel.c = S.c[g.c] ? g.c : 0; S.sel.w = S.w[g.w] ? g.w : 0; } }
+  duzelt(); }
+function duzelt() {
   if (S.dv === 1 && S.pl[PLACES.length - 1]?.s.some(x => x > 0)) S.dv = 2; S.sel.d = Math.min(Math.max(1, S.sel.d || 1), S.dv);
   if (S.pl[15]?.s.some(x => x > 0)) S.pl[16] ||= { s: [0, 0, 0], b: 0 };
   if (S.pl[25]?.s.some(x => x > 0)) S.pl[26] ||= { s: [0, 0, 0], b: 0 };
   if (!S.c[S.sel.c]) S.sel.c = 0; if (!S.w[S.sel.w]) S.sel.w = 0; if (!S.pl[S.sel.p]) S.sel.p = 0; }
-let tm = 0; export const save = () => { L.set(KEY, JSON.stringify(S)); }, soon = () => { clearTimeout(tm); tm = setTimeout(save, 600); };
+// buluttan gelen kayıt: cihaza özgü ayarlar yerinde kalır
+export function yukle(o) { const set = S.set, d = fresh(); for (const k in S) delete S[k]; Object.assign(S, d, o, { set }); for (const k of ['sel', 'st']) S[k] = { ...d[k], ...o[k] }; duzelt(); clearTimeout(tm); L.set(KEY, JSON.stringify(S)); }
+export const bos = () => !S.st.plays && !S.gs && S.lv === 1 && S.coin <= 150, kanca = { f: null };
+let tm = 0; export const save = () => { L.set(KEY, JSON.stringify(S)); kanca.f?.(); }, soon = () => { clearTimeout(tm); tm = setTimeout(save, 600); };
 export const need = lv => 100 + 70 * (lv - 1), rank = lv => RANKS.filter(r => r[0] <= lv).pop()[1], stars = () => Object.values(S.pl).reduce((a, p) => a + p.s.reduce((x, y) => Math.max(x, y), 0), 0);
 // --- görevler: her gün üç yeni görev
 export function missions() { const d = day(); if (S.ms?.d !== d) { let r = d % 2147483647; const rn = () => (r = r * 16807 % 2147483647) / 2147483647; const pool = [...MIS.keys()], l = []; for (let i = 0; i < 3; i++) l.push({ i: pool.splice(rn() * pool.length | 0, 1)[0], t: i, n: 0, done: 0 }); S.ms = { d, l }; soon(); } return S.ms.l.map(m => { const M = MIS[m.i]; return { m, text: M.n(M.v[m.t]), goal: M.v[m.t], n: Math.min(m.n, M.v[m.t]), r: M.r[m.t], ok: m.n >= M.v[m.t] }; }); }

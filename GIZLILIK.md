@@ -6,7 +6,7 @@ Bu politika, Ergan Game&App tarafından geliştirilen **Emanet: Kadim Savunma** 
 
 ## Kısaca
 
-- Google ya da Apple hesabınla giriş yapabilirsin. Giriş isteğe bağlıdır, misafir olarak da oynayabilirsin.
+- Google hesabınla, iPhone'da ayrıca Apple hesabınla giriş yapabilirsin. Giriş isteğe bağlıdır, misafir olarak da oynayabilirsin.
 - Konum, rehber, fotoğraf galerisi, kamera ya da mikrofon erişimi istemeyiz.
 - Oyunda reklam, reklam kimliği ya da reklam amaçlı izleme yoktur. Verilerini satmayız.
 - Misafir oynarsan oyun kaydın telefonunda kalır. Giriş yaparsan hesabına da kaydedilir.
@@ -25,19 +25,22 @@ Giriş yaptığında Google ya da Apple bize şunları iletir:
 - e-posta adresin (Apple'da "E-postamı Gizle"yi seçersen yalnızca Apple'ın verdiği aktarma adresi)
 - paylaşmayı kabul edersen adın ve Google'da profil fotoğrafının bağlantısı
 
-Şifreni görmeyiz. Bu bilgileri hesabını oluşturmak, seni tanımak, ilerlemeni, akçeni ve açtığın eşyaları kaydedip başka telefonda sürdürmeni sağlamak ve destek taleplerini yanıtlamak için kullanırız. Reklam ya da tanıtım e-postası göndermeyiz. Hesap bilgilerin ve oyun kaydın Supabase üzerindeki sunucumuzda tutulur. E-posta adresini diğer oyunculara göstermeyiz.
+Şifreni görmeyiz. Bu bilgileri hesabını oluşturmak, seni tanımak, ilerlemeni, akçeni ve açtığın eşyaları kaydedip başka telefonda sürdürmeni sağlamak ve destek taleplerini yanıtlamak için kullanırız. Reklam ya da tanıtım e-postası göndermeyiz. Hesap bilgilerin ve oyun kaydın Google Cloud üzerinde çalışan sunucumuz aracılığıyla Neon veritabanımızda tutulur. E-posta adresini diğer oyunculara göstermeyiz.
 
 ### 3. Uygulama içi satın alma
 Satın alma sunulan sürümlerde ödemeyi Google Play ya da App Store alır. Kart bilgilerini görmeyiz ve saklamayız. Satın almayı doğrulamak için RevenueCat hizmetini kullanırız. RevenueCat'e şunlar iletilir:
 
-- rastgele üretilen anonim kullanıcı kimliği ya da giriş yaptıysan oyun hesabının kimliği
+- rastgele üretilen anonim kullanıcı kimliği
 - satın aldığın ürün, işlem numarası, tarih, tutar ve para birimi
 - cihaz modeli, işletim sistemi ve uygulama sürümü, dil ve ülke bilgisi, IP adresi gibi teknik bilgiler
 
 Amaç, aldığın akçeyi vermek, yarım kalan satın almayı tamamlamak ve sahteciliği önlemektir.
 
 ### 4. Çevrimiçi sıralama
-Sıralama sunulan sürümlerde yazdığın oyuncu adı, oyuncu kimliğin, haftalık puanın ve oyun ilerlemen Supabase üzerindeki sunucumuza gönderilir. Bağlantı sırasında IP adresin de teknik olarak işlenir. **Oyuncu adın, puanın ve ilerlemen diğer oyunculara görünür.** Bu yüzden gerçek adını yazmamanı öneririz.
+Sıralama sunulan sürümlerde yazdığın oyuncu adı, oyuncu kimliğin, haftalık puanın ve oyun ilerlemen sunucumuza gönderilir. **Oyuncu adın, puanın ve ilerlemen diğer oyunculara görünür.** Bu yüzden gerçek adını yazmamanı öneririz.
+
+### 5. Sunucu bağlantısı
+Oyun sunucumuza bağlandığında IP adresin, istek zamanı ve cihazının gönderdiği temel bağlantı bilgileri işlenir. Bunları sunucuyu çalıştırmak, hataları bulmak ve kötüye kullanımı önlemek için kullanırız.
 
 ## Verileri kimlerle paylaşıyoruz
 
@@ -45,7 +48,8 @@ Yalnızca oyunun çalışması için gereken hizmetlerle:
 
 - **Google ve Apple** (giriş ve ödeme): kendi gizlilik politikaları geçerlidir
 - **RevenueCat** (satın alma doğrulama): <https://www.revenuecat.com/privacy>
-- **Supabase** (hesap, oyun kaydı ve çevrimiçi sıralama): <https://supabase.com/privacy>
+- **Google Cloud** (sunucu): <https://cloud.google.com/terms/cloud-privacy-notice>
+- **Neon** (hesap, oyun kaydı ve sıralama veritabanı): <https://neon.com/privacy-policy>
 
 Bu hizmetler verileri Türkiye dışında işleyebilir. Yasal olarak zorunlu olduğumuzda yetkili makamların usulüne uygun taleplerini yanıtlarız.
 
@@ -57,10 +61,10 @@ Bu hizmetler verileri Türkiye dışında işleyebilir. Yasal olarak zorunlu old
 
 Giriş sunulan sürümlerde hesabını iki yolla silebilirsin:
 
-1. **Oyunun içinden:** Ayarlar sayfasındaki "Hesabı sil" düğmesiyle.
+1. **Oyunun içinden:** Ana ekrandan Ayarlar'ı aç, Hesap bölümündeki "Hesabı sil" düğmesine bas.
 2. **Oyunu açmadan:** Giriş yaptığın e-posta adresinden makifergan@gmail.com adresine "Hesabımı sil" konulu bir e-posta göndererek.
 
-Hesabın silinince giriş bilgilerin, sunucudaki oyun kaydın, akçen, açtığın eşyalar ve sıralama puanların kalıcı olarak silinir ve geri getirilemez. E-postayla gelen talepleri en geç 30 gün içinde tamamlarız. Yalnızca yasal yükümlülükler, iade ve sahtecilik önleme için gereken satın alma kayıtları, gerektiği süre boyunca saklanabilir.
+Hesabın silinince giriş bilgilerin, sunucudaki oyun kaydın (akçen ve açtığın eşyalar dahil) ve sıralama puanların kalıcı olarak silinir, geri getirilemez. Telefonundaki oyun kaydı misafir kaydı olarak kalır, onu uygulamayı kaldırarak silebilirsin. E-postayla gelen talepleri en geç 30 gün içinde tamamlarız. Yalnızca yasal yükümlülükler, iade ve sahtecilik önleme için gereken satın alma kayıtları, gerektiği süre boyunca saklanabilir.
 
 Misafir oynuyorsan silme talebine oyuncu adını ve yaklaşık puanını ya da satın alma işlem numaranı ekle, kaydını böyle bulabiliriz.
 
@@ -69,6 +73,7 @@ Misafir oynuyorsan silme talebine oyuncu adını ve yaklaşık puanını ya da s
 - **Hesap bilgileri ve sunucudaki oyun kaydı:** Hesabını silene kadar tutulur.
 - **Telefondaki kayıt:** Uygulamayı kaldırdığında ya da uygulama verilerini temizlediğinde telefonundan silinir. Yedekteki kopyayı Google ya da Apple hesabından silebilirsin.
 - **Sıralama verileri:** Sen silinmesini isteyene ya da sıralama hizmeti kapanana kadar tutulur.
+- **Sunucu bağlantı kayıtları:** En çok 30 gün tutulur.
 - **Satın alma kayıtları:** Satın almaları doğrulamak, iade ve yasal yükümlülükler için gerektiği sürece tutulur.
 
 ## Hakların
@@ -97,7 +102,7 @@ This policy covers the Android and iOS versions of **Emanet: Kadim Savunma** (`c
 
 ## In short
 
-- You can sign in with Google or Apple. Signing in is optional and you can also play as a guest.
+- You can sign in with Google, or also with Apple on iPhone. Signing in is optional and you can also play as a guest.
 - We do not ask for access to your location, contacts, photo library, camera or microphone.
 - The game has no ads, no advertising ID and no tracking for advertising. We do not sell your data.
 - If you play as a guest, your saved game stays on your phone. If you sign in, it is also saved to your account.
@@ -108,15 +113,17 @@ This policy covers the Android and iOS versions of **Emanet: Kadim Savunma** (`c
 
 **Saved game on your phone.** The player name you type, your progress, coins, unlocked characters and items, settings, processed purchase numbers and a randomly generated leaderboard ID are stored on your device so you can continue playing. If device backup is on, this save may be included in your Google or Apple backup, which we cannot access.
 
-**Sign in with Google or Apple.** When you sign in, Google or Apple gives us your unique account ID, your email address (only Apple's relay address if you choose Hide My Email) and, if you agree to share them, your name and the link to your Google profile photo. We never see your password. We use this to create your account, recognise you, save your progress, coins and unlocked items so you can continue on another phone, and answer support requests. We do not send advertising or promotional email. Your account details and saved game are kept on our server on Supabase. Your email address is not shown to other players.
+**Sign in with Google or Apple.** When you sign in, Google or Apple gives us your unique account ID, your email address (only Apple's relay address if you choose Hide My Email) and, if you agree to share them, your name and the link to your Google profile photo. We never see your password. We use this to create your account, recognise you, save your progress, coins and unlocked items so you can continue on another phone, and answer support requests. We do not send advertising or promotional email. Your account details and saved game are kept in our Neon database, through our server running on Google Cloud. Your email address is not shown to other players.
 
-**In-app purchases.** In versions that offer purchases, Google Play or the App Store takes the payment. We never see or store your card details. We use RevenueCat to verify purchases. It receives a random anonymous user ID, or your game account ID if you are signed in; the product, transaction number, date, amount and currency; and technical data such as device model, operating system and app version, language, country and IP address. This is used to deliver what you bought, complete interrupted purchases and prevent fraud.
+**In-app purchases.** In versions that offer purchases, Google Play or the App Store takes the payment. We never see or store your card details. We use RevenueCat to verify purchases. It receives a random anonymous user ID; the product, transaction number, date, amount and currency; and technical data such as device model, operating system and app version, language, country and IP address. This is used to deliver what you bought, complete interrupted purchases and prevent fraud.
 
-**Online leaderboard.** In versions that offer the leaderboard, your player name, player ID, weekly score and game progress are sent to our server on Supabase. Your IP address is also processed technically when connecting. **Your player name, score and progress are visible to other players**, so we suggest not using your real name.
+**Online leaderboard.** In versions that offer the leaderboard, your player name, player ID, weekly score and game progress are sent to our server. **Your player name, score and progress are visible to other players**, so we suggest not using your real name.
+
+**Server connection.** When the game connects to our server, your IP address, the time of the request and basic connection details sent by your device are processed. We use them to run the server, find errors and prevent abuse.
 
 ## Who receives data
 
-Only the services needed to run the game: [RevenueCat](https://www.revenuecat.com/privacy) (purchase verification), [Supabase](https://supabase.com/privacy) (accounts, saved games and leaderboard), and Google and Apple (sign-in and payment, under their own policies). They may process data outside your country. We respond to valid requests from authorities where the law requires it.
+Only the services needed to run the game: [RevenueCat](https://www.revenuecat.com/privacy) (purchase verification), [Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice) (server), [Neon](https://neon.com/privacy-policy) (database for accounts, saved games and leaderboard), and Google and Apple (sign-in and payment, under their own policies). They may process data outside your country. We respond to valid requests from authorities where the law requires it.
 
 ## Security
 
@@ -126,10 +133,10 @@ Data is sent over encrypted connections (HTTPS). Access to account and saved gam
 
 In versions that offer sign-in, you can delete your account in two ways:
 
-1. **In the game:** use the "Hesabı sil" (Delete account) button on the settings page.
+1. **In the game:** open Ayarlar (Settings) from the main screen and press "Hesabı sil" (Delete account) in the Hesap (Account) section.
 2. **Without opening the game:** email makifergan@gmail.com with the subject "Delete my account" from the address you signed in with.
 
-Deleting your account permanently removes your sign-in details, saved game on our server, coins, unlocked items and leaderboard scores. This cannot be undone. We complete email requests within 30 days. Only purchase records needed for legal obligations, refunds and fraud prevention may be kept, for as long as they are needed.
+Deleting your account permanently removes your sign-in details, saved game on our server (including coins and unlocked items) and leaderboard scores. This cannot be undone. The save on your phone stays as a guest save; uninstall the app to remove it. We complete email requests within 30 days. Only purchase records needed for legal obligations, refunds and fraud prevention may be kept, for as long as they are needed.
 
 If you play as a guest, include your player name and approximate score, or your purchase transaction number, so we can find your record.
 
@@ -138,6 +145,7 @@ If you play as a guest, include your player name and approximate score, or your 
 - **Account details and saved game on our server:** kept until you delete your account.
 - **On your phone:** removed when you uninstall the app or clear its data. You can delete backup copies from your Google or Apple account.
 - **Leaderboard data:** kept until you ask us to delete it or the leaderboard closes.
+- **Server connection logs:** kept for up to 30 days.
 - **Purchase records:** kept as long as needed for verification, refunds and legal obligations.
 
 ## Your rights

@@ -43,3 +43,4 @@ section+section{{margin-top:56px;border-top:1px solid var(--c)}}
 </html>
 '''
 os.makedirs('gizlilik',exist_ok=True); open('gizlilik/index.html','w',encoding='utf8').write(html)
+open('assets/gizlilik.html','w',encoding='utf8').write(html) # oyunun ayarlar sayfasında gösterilir

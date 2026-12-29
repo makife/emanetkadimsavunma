@@ -1,6 +1,7 @@
 // Uygulama içi satın alma (App Store + Google Play, RevenueCat) ve telefon tuşları. Tarayıcıda ve doğrudan kurulan APK'da sessizce kapalı kalır.
 import { PAKET, BASLANGIC } from './shop.js';
 const KEY = 'usturlap-satinalma', oku = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }, yaz = L => { try { localStorage.setItem(KEY, JSON.stringify([...L.filter(x => x.startsWith('var:')), ...L.filter(x => !x.startsWith('var:')).slice(-400)])); } catch { } };
+export const islenen = oku, birlestir = B => yaz([...new Set([...oku(), ...B.filter(x => typeof x === 'string')])]); // hesapla taşınan işlem numaraları: aynı satın alma ikinci telefonda yeniden akçe vermez
 export const HEPSI = [...PAKET, BASLANGIC];
 export const satis = { durum: 'yok', sayac: 0, urun: new Map(), onVer: null, onDegis: null, P: null,
   // işlem kimliği bir kez işlenir: aynı satın alma iki kez akçe vermez, yarıda kalan satın alma sonraki açılışta tamamlanır
