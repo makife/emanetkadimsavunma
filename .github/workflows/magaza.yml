@@ -104,7 +104,7 @@ jobs:
   ios:
     name: iOS
     needs: denetim
-    runs-on: macos-26
+    runs-on: ${{ vars.IOS_MAKINE || 'macos-26' }} # sıra uzarsa repo değişkeniyle macos-26-intel seçilebilir
     timeout-minutes: 60
     env:
       DERLEME_NO: ${{ needs.denetim.outputs.derleme }}
