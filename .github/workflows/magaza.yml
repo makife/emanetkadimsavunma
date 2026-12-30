@@ -166,8 +166,11 @@ jobs:
           <key>uploadSymbols</key><true/>
           </dict></plist>
           PLIST
-          # arşiv imzasız derlenir; Apple ile giriş yetkisi dışa aktarmada korunsun diye geçici imzayla eklenir
-          codesign --force --sign - --entitlements mobil/ios/App/App/App.entitlements --generate-entitlement-der "$RUNNER_TEMP/Emanet.xcarchive/Products/Applications/App.app"
+          # arşiv imzasız derlenir. Dışa aktarma yalnız imzası olan parçaları yeniden imzalar: önce içteki kütüphaneler, en son uygulama geçici imza alır
+          APP="$RUNNER_TEMP/Emanet.xcarchive/Products/Applications/App.app"
+          find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 2>/dev/null | while IFS= read -r -d '' f; do echo "kütüphane: $(basename "$f")"; codesign --force --sign - --generate-entitlement-der "$f"; done
+          codesign --force --sign - --entitlements mobil/ios/App/App/App.entitlements --generate-entitlement-der "$APP"
+          codesign --verify --deep --strict --verbose=1 "$APP"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Emanet.xcarchive" -exportPath "$RUNNER_TEMP/cikti" \
             -exportOptionsPlist "$RUNNER_TEMP/gonder.plist" -allowProvisioningUpdates \
             -authenticationKeyPath "$P8" -authenticationKeyID "$ANAHTAR_NO" -authenticationKeyIssuerID "$YAYINCI"
