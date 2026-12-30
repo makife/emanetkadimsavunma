@@ -39,7 +39,7 @@ export const CHARS = [
 export const ARMS = [
   { n: 'Kılıç', price: 0, r: 0, pow: 1.2, st: [50, 60, 50], d: 'Hızı ve menzili dengeli kavisli kılıç.', hold: -.165, tip: [-.17, 1.70], base: [-.02, .30], dur: 1, reach: 0, arc: .60, col: [.10, .92, .80] },
   { n: 'Yatağan', price: 500, r: 0, pow: 1.3, st: [42, 86, 36], d: 'Kısa ama çok hızlı. Üç vuruş göz açıp kapayana kadar.', hold: -.18, tip: [.10, 1.32], base: [-.03, .20], dur: .66, reach: -.20, arc: .62, col: [1, .62, .16] },
-  { n: 'Gürz', price: 900, r: 1, pow: 2.0, st: [78, 36, 46], d: 'Ağır şeşper. Çift hasar, vurduğu yerdeki herkesi sarsar.', hold: -.22, tip: [0, 1.45], base: [0, .90], dur: 1.28, reach: -.05, arc: .62, splash: 2.3, col: [1, .34, .10], thud: 1 },
+  { n: 'Gürz', price: 900, r: 1, pow: 2.0, st: [78, 36, 46], d: 'İri başlı ağır gürz. Çift hasar, vurduğu yerdeki herkesi sarsar.', hold: -.22, tip: [0, 1.45], base: [0, .90], dur: 1.28, reach: -.05, arc: .62, splash: 2.3, col: [1, .34, .10], thud: 1 },
   { n: 'Zincirli topuz', price: 2200, r: 2, pow: 2.0, st: [78, 44, 70], d: 'Dikenli gülle zincirin ucunda döner. Geniş savrulur, taşları geri fırlatır.', hold: -.22, tip: [0, .93], base: [0, .6], dur: 1.16, reach: .55, arc: .95, knock: 9, flail: { N: 9, L: .062, bl: .118, bs: .62, ls: .66 }, col: [1, .16, .12], thud: 1 },
   { n: 'Teber', price: 3000, r: 2, pow: 2.1, st: [80, 40, 82], d: 'Hilal ağızlı uzun balta. En uzun menzil, geniş yay.', hold: .12, tip: [.10, 2.05], base: [.05, 1.0], dur: 1.22, reach: .95, arc: .80, col: [.45, .75, 1] },
   { n: 'Zülfikar', price: 7500, r: 3, pow: 2.3, st: [88, 66, 72], d: 'Çatal uçlu efsane. Üçüncü vuruşta ışık hilali fırlatır.', hold: -.17, tip: [-.10, 1.75], base: [-.02, .30], dur: .92, reach: .12, arc: .66, wave: 1, col: [.35, .55, 1.3] },

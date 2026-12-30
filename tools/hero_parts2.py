@@ -113,7 +113,7 @@ for i in range(9):
 loft(HEAD,[ell(t,1.41,.070,.014) for t in np.linspace(-1.25,1.25,24)],lambda t:(.006,.005),GOLD,hw1,6)
 # ---- AYIBOĞAN: çıplak kollar, deri zırh, ayı postu, pençe kolye
 part('ten')
-_hs=lambda i:V[i][2]>hd['neck'][2]-.035 and W[i,BI['head']]+W[i,BI['neck']]>.25; _tb=[f for f in bf if all(V[i][2]>zC-.16 and W[i,BI['hand.L']]+W[i,BI['hand.R']]<.4 and W[i,BI['head']]<.5 for i in f) and not all(_hs(i) for i in f) or all(W[i,[BI['uarm.L'],BI['uarm.R'],BI['farm.L'],BI['farm.R']]].sum()>.8 for i in f)]; _ids={i for f in _tb for i in f}
+_hs=lambda i:V[i][2]>hd['neck'][2]-.035 and W[i,BI['head']]+W[i,BI['neck']]>.25 and math.hypot(V[i][0],V[i][1]-hd['neck'][1])<.085; _tb=[f for f in bf if all(V[i][2]>zC-.16 and W[i,BI['hand.L']]+W[i,BI['hand.R']]<.4 and W[i,BI['head']]<.5 for i in f) and not all(_hs(i) for i in f) or all(W[i,[BI['uarm.L'],BI['uarm.R'],BI['farm.L'],BI['farm.R']]].sum()>.8 for i in f)]; _ids={i for f in _tb for i in f}
 bodypart(BODY,lambda i:i in _ids and not(W[i,BI['hand.L']]+W[i,BI['hand.R']]>.5),SKIN,lambda p,n:tuple(np.array([.50,.295,.190])*(.90+.2*abs(noise3(*(p*24))))*(1-.18*float(ss(.2,-.6,n[2])))),lambda p:(p[0]*4,p[2]*4),.001)
 part('deri'); _g=sub(SH,lambda p,w:armw(w)<.38 and p[2]<zC+.150-.10*math.exp(-(p[0]/.075)**2)*(p[1]<cyT),lambda P,Wg,N:.004+.003*np.sin(P[:,2]*70)); addg(BODY,_g,uvc(4),LEATHER,vary((.62,.36,.24),.2)); edge(_g,.0065,LEATHER,(.35,.24,.18))
 for z in(zW+.075,zW+.155,zW+.235):   # perçinli kuşaklar

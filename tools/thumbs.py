@@ -58,7 +58,7 @@ if 'c' in sys.argv[1]:
             im=shoot(S,co,(-.72,-2.0,H*.92),(.0,0,H*.875)) if B!='p' else shoot(S,co,(-.80,-2.22,H*.965),(.0,0,H*.925)); A[:,i*CW:(i+1)*CW]=cv2.resize(im,(CW,CH),interpolation=cv2.INTER_AREA)
     cv2.imwrite('assets/ui_c.webp',grid(A,CW,CH,len(C),6),[cv2.IMWRITE_WEBP_QUALITY,82]); cv2.imwrite('shots/ui_c.png',np.where(A[:,:,3:]>0,(A[:,:,:3]*(A[:,:,3:]/255.)+np.array([20,32,50])*(1-A[:,:,3:]/255.)),np.array([20,32,50])).astype(np.uint8))
 if 'w' in sys.argv[1]:
-    N=['K','w1','w2','w5','w3','w4','w6','w9','w7','w8','w12','w10','w14','w11','w13','w15','w18','w16','w21','w17','w22','w19','w20','w23','w25','w24','w26','w27','w28','w29','w30','w31']; A=np.zeros((WS,WS*32,4),np.uint8); bpy.ops.wm.read_factory_settings(use_empty=True)
+    N=['K','w1','w2','w5','w3','w4','w6','w9','w7','w8','w12','w10','w14','w11','w13','w15','w18','w16','w21','w17','w22','w19','w20','w23','w25','w24','w26','w27','w28','w29','w31','w30']; A=np.zeros((WS,WS*32,4),np.uint8); bpy.ops.wm.read_factory_settings(use_empty=True)
     for f in('weapons','weapons2','weapons3','weapons4'):
         with bpy.data.libraries.load(f'work/{f}.blend') as (a,b): b.objects=[n for n in a.objects if n.startswith('w')]
         [bpy.context.collection.objects.link(o) for o in b.objects]
@@ -85,6 +85,7 @@ if 'w' in sys.argv[1]:
             if b=='w5ball': T=Matrix.Translation((.34,0,.62))@Matrix.Scale(.9,4)
             if b=='w12ball': T=Matrix.Translation((.05,0,.52))@Matrix.Scale(.5,4)
             if b=='w14link': T=Matrix.Translation((-.02,0,-.165))@Matrix.Rotation(math.radians(90),4,'Y')@Matrix.Scale(1.2,4)
+            if n=='w22': T=Matrix.Rotation(math.radians(-62),4,'Z')
             o.matrix_world=(R@T)@(o.matrix_basis if n=='K' else Matrix())
         bpy.context.view_layer.update(); P=np.array([list(o.matrix_world@v.co) for o in L for v in o.data.vertices]); ax=np.array(R@Vector((0,0,1)))[:3]; t=P@ax; ln=np.ptp(t); wd=np.ptp(P@np.array(R@Vector((1,0,0)))[:3]); LG={'w3':.55,'w8':.42,'w11':.62,'w13':.55,'w21':.45,'w19':.62,'w26':.50,'w31':.52}.get(n); P=P[t>t.max()-ln*LG] if LG else P; c=(P.max(0)+P.min(0))/2; sz=max(np.ptp(P[:,0]),np.ptp(P[:,2])); d=sz*1.02/(36/70); im=shoot(S,co,(c[0]-d*.12,c[1]-d,c[2]+d*.05),tuple(c)); A[:,i*WS:(i+1)*WS]=cv2.resize(im,(WS,WS),interpolation=cv2.INTER_AREA)
     cv2.imwrite('assets/ui_w.webp',grid(A,WS,WS,32,7),[cv2.IMWRITE_WEBP_QUALITY,85]); cv2.imwrite('shots/ui_w.png',(A[:,:,:3]*(A[:,:,3:]/255.)+np.array([20,32,50])*(1-A[:,:,3:]/255.)).astype(np.uint8))

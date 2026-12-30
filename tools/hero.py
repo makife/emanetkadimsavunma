@@ -167,6 +167,23 @@ def garment(sel,sub,offs,smooth,inner=.010):
         return N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-12)
     P=lap(P,smooth); N=nrm(P); P=P+N*offs(P,Wg,N)[:,None]; P=lap(P,1); N=nrm(P)
     bpy.data.objects.remove(o); return P,fs,Wg,N,bd,inner
+def kenaryum(g,it=14):
+    P,fs,Wg,N,bd,inn=g; P=P.copy(); nb={}
+    for a,b in bd: nb.setdefault(a,set()).add(b); nb.setdefault(b,set()).add(a)
+    ic={}
+    for f in fs:
+        for a,b in zip(f,f[1:]+f[:1]): ic.setdefault(a,set()).add(b); ic.setdefault(b,set()).add(a)
+    h1={b for a in nb for b in ic[a]}-set(nb)
+    for _ in range(it):
+        Q=P.copy()
+        for a,k in nb.items():
+            if len(k)==2: Q[a]=P[a]*.4+.6*P[list(k)].mean(0)
+        P=Q
+    for _ in range(3):
+        Q=P.copy()
+        for a in h1: Q[a]=P[a]*.5+.5*P[list(ic[a])].mean(0)
+        P=Q
+    return P,fs,Wg,N,bd,inn
 def addg(M_,g,uv,mat,col=(1,1,1)):
     P,fs,Wg,N,bd,inn=g; U=[];
     for f in fs:
@@ -259,16 +276,21 @@ hz=hd['head'][2]; eyeL=np.mean([V[i] for i in range(14598,14670)],0); eyeR=np.me
 mouth=J('oris05____head') if 'oris05____head' in sk['joints'] else None; print('ağız',mouth)
 lipz=mouth[2] if mouth is not None else zE-.075
 def skin(p,n):
-    c=np.array([.50,.295,.190]); c=c*(1+.05*noise3(*(p*60))); r=math.exp(-(((abs(p[0])-.035)/.022)**2+((p[2]-(zE-.035))/.02)**2)); c=c*(1-.18*r*np.array([0,.6,.7])) 
-    if p[1]<yF+.05: 
-        q=math.exp(-((p[2]-zE)/.012)**2-((abs(p[0])-abs(eyeL[0]))/.02)**2); c=c*(1-.38*q)
-        l=math.exp(-((p[2]-lipz)/.0075)**2-(p[0]/.026)**2); c=c*(1-l*.7)+np.array([.42,.18,.14])*l*.7
-    bd=0. if HB=='f' else float(ss(lipz+.035,lipz-.005,p[2])*ss(yF+.105,yF+.05,p[1])); bd=max(bd,.35*float(ss(zE+.045,zE+.075,p[2])) if HB=='b' else 0); c=c*(1-.62*bd)+np.array([.05,.035,.028])*.62*bd; return tuple(c)
-bodypart(HEAD,lambda i:V[i][2]>hd['neck'][2]-.035 and W[i,BI['head']]+W[i,BI['neck']]>.25,SKIN,skin,lambda p:(math.atan2(p[0],-(p[1]-hd['head'][1]))*1.2,p[2]*8))
+    c=np.array([.50,.295,.190])*(1+.03*noise3(*(p*40))); return tuple(c)
+def subdiv(sel,weld=1):   # baş ve boyun ağını Catmull-Clark ile böl
+    fs=[f for f in bf if all(sel(i) for i in f)]; ids=sorted({i for f in fs for i in f}); mp={i:j for j,i in enumerate(ids)}; me=bpy.data.meshes.new('h'); me.from_pydata([tuple(V[i]) for i in ids],[],[[mp[i] for i in f] for f in fs]); o=bpy.data.objects.new('h',me); bpy.context.collection.objects.link(o)
+    for b in BN[:22]: o.vertex_groups.new(name=b)
+    for j,i in enumerate(ids):
+        for c in np.nonzero(W[i,:22]>.004)[0]: o.vertex_groups[int(c)].add([j],float(W[i,c]),'REPLACE')
+    bpy.context.view_layer.objects.active=o; o.select_set(True); m=o.modifiers.new('s','SUBSURF'); m.levels=m.render_levels=1; bpy.ops.object.modifier_apply(modifier='s'); me=o.data; n=len(me.vertices); P=np.empty(n*3); me.vertices.foreach_get('co',P); P=P.reshape(-1,3); Wg=np.zeros((n,len(BN)))
+    for v in me.vertices:
+        for g in v.groups: Wg[v.index,g.group]=g.weight
+    Wg/=np.maximum(Wg.sum(1,keepdims=True),1e-9); F_=[list(q.vertices) for q in me.polygons]; bpy.data.objects.remove(o); return P,F_,Wg
+_hp,_hf,_hw=subdiv(lambda i:(V[i][2]>hd['neck'][2]-.035 and W[i,BI['head']]+W[i,BI['neck']]>.25) or (V[i][2]>hd['neck'][2]-.085 and math.hypot(V[i][0],V[i][1]-hd['neck'][1])<.125+.02*(HB=='b') and W[i,BI['head']]+W[i,BI['neck']]+W[i,BI['chest']]+W[i,BI['spineB']]>.55)); HEAD.add(list(_hp),_hf,[[(0.,0.)]*len(f) for f in _hf],[skin(q,None) for q in _hp],list(_hw),SKIN)
 for e in(eyeL,eyeR):
     r=.0122; prof=[(r*math.sin(a),-r*math.cos(a)) for a in np.linspace(0,pi,13)]
-    def ec(i,j): a=([0,15,45,75,105,135,165,180][i] if LO else i/12*180); return (.01,.01,.01) if a>172 else (.12,.06,.025) if a>151 else (.03,.02,.015) if a>147 else (.62,.58,.54)
-    c=np.array([e[0],e[1],e[2]]); lathe(HEAD,prof,c,(0,-1,.02),SKIN,one('head'),16,col=ec)
+    ec=(0.,0.,1.)
+    c=np.array([e[0],e[1],e[2]]); lathe(HEAD,prof,c,(0,-1,.02),SKIN,one('head'),24,col=ec)
 # kıl tutamları: bıyık, sakal, kaş
 hs=[f for f in bf if all(V[i][2]>hz-.06 and W[i,BI['head']]>.5 for i in f)]; hb=BVHTree.FromPolygons([tuple(v) for v in V],hs)
 NH=(lambda n:int(n*.26)) if LO else (lambda n:n); NB=0 if HB=='f' else 2 if HB=='b' else 1
@@ -279,12 +301,7 @@ def hair(x,z,d,l,wd,col,curl=0.):
     p=np.array(h[0]);n=np.array(h[1]); n=n if n[1]<0 else -n; d=np.array(d,float);d/=np.linalg.norm(d); pts=[p-n*.002,p+n*.004+d*l*.35,p+n*(.004+curl)+d*l*.72+np.array([0,0,-l*.05]),p+n*(.002+curl)+d*l+np.array([0,0,-l*.12])]
     loft(HEAD,pts,lambda t:wd*(1-t**2*.92),SKIN,one('head'),4,col=col,ref=(1,.3,.2))
 dk=lambda:tuple(np.array([.050,.033,.024])*rng.uniform(.35,1.15))
-for i in range(NH(330)*min(1,NB)):   # bıyık
-    s=rng.choice([-1,1]); u=rng.random()**.8; x=s*(.003+.030*u); z=lipz+.0135-.008*u**1.5+rng.uniform(-.0045,.0045); hair(x,z,(s*(.55+.5*u),-.12,-.55+.75*u),.016+.018*u,.0010,dk(),.003)
-for i in range(NH(1150)*NB):   # sakal
-    a=rng.uniform(-1,1); x=.058*a; t=rng.random(); z=lipz-.012-.045*t+.050*abs(a)**2.4+ (0 if abs(a)<.45 else .01); hair(x,z,(a*.25,-.30,-1),rng.uniform(.016,.034)*(1.15-.55*abs(a))*(2.1 if HB=='b' else 1),.0011,dk(),.002)
-for i in range(NH(120)):   # kaş
-    s=rng.choice([-1,1]); u=rng.random(); x=s*(.012+.038*u); z=zE+.0195+.0065*math.sin(u*2.4)+rng.uniform(-.003,.003)*(.5 if HB=='f' else 1); hair(x,z,(s*1,-.1,.25-.5*u),.012,.0010*(.55 if HB=='f' else 1),dk())
+NF=NH; NH=lambda n:0   # kürk ve kıl artık oyunda kabuk olarak büyütülür
 # ---- gövde yüzeyi tablosu R(θ,z): zırh levhaları buna oturur
 sp=SH[0]; sb=BVHTree.FromPolygons([tuple(p) for p in sp],[f for f in SH[1] if all(SH[2][i,[BI[b] for b in('hips','spineA','spineB','chest','clav.L','clav.R')]].sum()>.5 for i in f)])
 nT,nZ=96,64; z0,z1=zW-.10,zC+.135; RT=np.zeros((nZ,nT))
@@ -359,7 +376,7 @@ for i_ in range(len(_q)):   # şalvarı eteğin içinde tut
     if p[2]>_zb+.03: v_=min(1,max(0,(_zt-p[2])/(_zt-_zb))); X_=(r0x+.150*v_**.8-.020-.012*v_); Y_=(r0y+.175*v_**.8-.020-.012*v_); q_=math.hypot(p[0]/X_,(p[1]-cS[1])/Y_); f_=1/q_ if q_>1 else 1.; _q[i_,0]*=f_; _q[i_,1]=cS[1]+(p[1]-cS[1])*f_
 pass
 zK=hd['shin.L'][2]; Zt=zW-.045
-PAN=[(D2(24),D2(94)),(D2(88),D2(177)),(D2(183),D2(272)),(D2(266),D2(336))]   # yan, arka, arka, yan: yırtmaçlı dört parça
+PAN=[(D2(7),D2(94)),(D2(88),D2(177)),(D2(183),D2(272)),(D2(266),D2(353))]   # yan, arka, arka, yan: yırtmaçlı dört parça
 def Lz(t): q=(1-math.cos(t))/2; return (zK+.045)+(-.185)*float(ss(.12,.80,q))    # önde diz üstü, arkada uzun
 def RB(t,z): return TR(t,max(z,zW-.085))
 def hipr(t,v,z,fl):   # kemerden başlayan, kalçaya oturan yarıçap (arkada çıkıntı yok)
@@ -378,8 +395,9 @@ _q=LG[0]
 for i_ in range(len(_q)):
     p=_q[i_]
     if p[2]>zW-.34:
-        t=math.atan2(p[0],-(p[1]-cyT)); rr=math.hypot(p[0],p[1]-cyT); dn=max(0.,zW-p[2]); bk=max(0.,-math.cos(t)); lim=RB(t,p[2])+.004+.12*dn*(1-.7*bk)+(.10*abs(math.sin(t))+.03)*float(ss(.15,.30,dn))*(1-.7*bk); fade=1-float(ss(.22,.34,dn)); f_=1-(1-lim/rr)*fade if rr>lim else 1.
+        t=math.atan2(p[0],-(p[1]-cyT)); rr=math.hypot(p[0],p[1]-cyT); dn=max(0.,zW-p[2]); bk=max(0.,-math.cos(t)); lim=RB(t,p[2])+.010+.30*dn*(1-.55*bk)+(.10*abs(math.sin(t))+.05)*float(ss(.06,.26,dn))*(1-.6*bk); fade=1-float(ss(.22,.34,dn)); f_=1-(1-lim/rr)*fade if rr>lim else 1.
         _q[i_,0]*=f_; _q[i_,1]=cyT+(p[1]-cyT)*f_
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hero_salvar.py')).read())
 part('trous'); addg(BODY,LG,lambda P,w:(lambda q:(q[0]*2,q[1]*2,q[2]*2))(lu['.L' if w[BI['thigh.L']]+w[BI['shin.L']]>w[BI['thigh.R']]+w[BI['shin.R']] else '.R'](P,w)),WOOL,lambda P,w:(.055,.095,.18))   # lacivert şalvar
 part('kaftan')
 def panel(p,sd):
@@ -524,6 +542,6 @@ for o in OB:
     for q in bpy.context.selected_objects: q.select_set(False)
     o.select_set(True); bpy.context.view_layer.objects.active=o; me=o.data; at=me.color_attributes.new('ao','FLOAT_COLOR','POINT'); me.color_attributes.active_color=at; bpy.ops.object.bake(type='AO',target='VERTEX_COLORS'); n=len(me.vertices); a=np.empty(n*4,np.float32); me.color_attributes['ao'].data.foreach_get('color',a); c=np.empty(n*4,np.float32); me.color_attributes['Color'].data.foreach_get('color',c); c=c.reshape(-1,4); c[:,3]=np.clip(a.reshape(-1,4)[:,0]**.8,.06,1); c[:,:3]=np.clip(c[:,:3]/1.6,0,1); me.color_attributes['Color'].data.foreach_set('color',c.ravel()); me.color_attributes.remove(me.color_attributes['ao']); me.color_attributes.active_color=me.color_attributes['Color']
 yup=lambda p:[float(p[0]),float(p[2]),float(-p[1])]
-json.dump({'grip':{k_:yup(v) for k_,v in GR.items()},'eye':yup((eyeL+eyeR)/2),'joints':{b:yup(hd[b]) for b in BN},'tails':{b:yup(tl[b]) for b in BN}},open('work/hero%s_meta.json'%(SX),'w'))
+json.dump({'lip':float(lipz-zE),'grip':{k_:yup(v) for k_,v in GR.items()},'eye':yup((eyeL+eyeR)/2),'joints':{b:yup(hd[b]) for b in BN},'tails':{b:yup(tl[b]) for b in BN}},open('work/hero%s_meta.json'%(SX),'w'))
 import pickle; pickle.dump({'hd':hd,'tl':tl,'par':par,'BN':BN,'GR':GR},open('work/hero%s.pkl'%(SX),'wb'))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('work/hero%s.blend'%(SX)))

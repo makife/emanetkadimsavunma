@@ -88,12 +88,12 @@ for i in range(26): p=zn(i/25); d=zn(min(1,i/25+.02))-zn(max(0,i/25-.02)); d/=np
 # ---- DEMİRCİ: alın bağı, deri önlük göğsü, maşa
 part('alinbag'); burma(1.05,.030,.004,.013,4,[(.50,.07,.05),(.42,.05,.04)],2)
 for s in(0,1): loft(HEAD,[ell(pi,1.05,.030,.014),ell(pi,1.05,.0,.04),ell(pi+.25*(1 if s else -1),1.0,-.07-.03*s,.05)],lambda t:(.014,.004),WOOL,hw1,6,col=(.48,.065,.05),ref=(1,0,0))
-part('onluk'); _g=sub(SH,lambda p,w:armw(w)<.30 and p[2]<zC+.085 and p[2]>zW-.02 and abs(fw(p))<D2(62) and p[1]<cyT,.012); addg(BODY,_g,uvc(4),LEATHER,vary((.72,.44,.28),.25)); edge(_g,.006,LEATHER,(.36,.22,.15))
+part('onluk'); _g=sub(SH,lambda p,w:armw(w)<.30 and p[2]<zC+.085 and p[2]>zW-.02 and abs(fw(p))<D2(62) and p[1]<cyT,.012); _g=kenaryum(_g); addg(BODY,_g,uvc(4),LEATHER,vary((.72,.44,.28),.25)); edge(_g,.006,LEATHER,(.36,.22,.15))
 for s in(-1,1): loft(BODY,[tor(s*D2(30),zC+.075,.016)[0]]+[(lambda x,y:np.array([x,y,drp2(x,y,zC,0,.010)]))(s*(.075+.015*q),cyT-.06+.13*q) for q in(0,.5,1)]+[tor(s*D2(150),zC+.03,.014)[0],tor(-s*D2(172),zW+.10,.014)[0]],lambda t:(.016,.0032),LEATHER,lambda t:tw(0,zC),7,3,(.42,.27,.19),ref=(0,-1,.2))
 p,n=tor(D2(40),zW+.05,.030); [loft(BODY,[p+[s*.008,0,.10],p+[s*.004,-.006,.03],p+[-s*.014,-.004,-.06],p+[-s*.006,0,-.12]],lambda t:.0052,STEEL,tw(0,zW),6,col=(.5,.5,.5)) for s in(-1,1)]
 # ---- PEHLİVAN: yağlı çıplak gövde, altın başpehlivan kemeri
 part('govde')
-_t2=[f for f in bf if all(V[i][2]>zW-.05 and W[i,BI['hand.L']]+W[i,BI['hand.R']]<.4 and W[i,BI['head']]<.5 for i in f) and not all(V[i][2]>hd['neck'][2]-.035 and W[i,BI['head']]+W[i,BI['neck']]>.25 for i in f) or all(W[i,[BI['uarm.L'],BI['uarm.R'],BI['farm.L'],BI['farm.R']]].sum()>.8 for i in f)]; _i2={i for f in _t2 for i in f}
+_t2=[f for f in bf if all(V[i][2]>zW-.05 and W[i,BI['hand.L']]+W[i,BI['hand.R']]<.4 and W[i,BI['head']]<.5 for i in f) and not all(V[i][2]>hd['neck'][2]-.035 and W[i,BI['head']]+W[i,BI['neck']]>.25 and math.hypot(V[i][0],V[i][1]-hd['neck'][1])<.085 for i in f) or all(W[i,[BI['uarm.L'],BI['uarm.R'],BI['farm.L'],BI['farm.R']]].sum()>.8 for i in f)]; _i2={i for f in _t2 for i in f}
 bodypart(BODY,lambda i:i in _i2,SKIN,lambda p,n:tuple(np.array([.53,.315,.20])*(.88+.2*abs(noise3(*(p*18))))*(1-.22*float(ss(.2,-.7,n[2])))),lambda p:(p[0]*4,p[2]*4),.001)
 part('kemer')
 for z,h_ in((zW-.035,.012),(zW+.012,.012),(zW+.058,.012)): ring_t(z,.030,.010,GOLD,(1,1,1))
