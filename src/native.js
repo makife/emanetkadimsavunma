@@ -1,11 +1,11 @@
 // Uygulama içi satın alma (App Store + Google Play, RevenueCat) ve telefon tuşları. Tarayıcıda ve doğrudan kurulan APK'da sessizce kapalı kalır.
-import { PAKET, BASLANGIC } from './shop.js';
+import { PAKET, BASLANGIC, REKLAMSIZ } from './shop.js';
 const KEY = 'usturlap-satinalma', oku = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }, yaz = L => { try { localStorage.setItem(KEY, JSON.stringify([...L.filter(x => x.startsWith('var:')), ...L.filter(x => !x.startsWith('var:')).slice(-400)])); } catch { } };
 export const islenen = oku, birlestir = B => yaz([...new Set([...oku(), ...B.filter(x => typeof x === 'string')])]); // hesapla taşınan işlem numaraları: aynı satın alma ikinci telefonda yeniden akçe vermez
-export const HEPSI = [...PAKET, BASLANGIC];
+export const HEPSI = [...PAKET, BASLANGIC, REKLAMSIZ];
 export const satis = { durum: 'yok', sayac: 0, urun: new Map(), onVer: null, onDegis: null, P: null,
   // işlem kimliği bir kez işlenir: aynı satın alma iki kez akçe vermez, yarıda kalan satın alma sonraki açılışta tamamlanır
-  isle(info, hemen) { const L = oku(), T = info?.nonSubscriptionTransactions || []; let n = 0; for (const t of T) { const id = t.transactionIdentifier, u = HEPSI.find(x => x.id === t.productIdentifier); if (!u || L.includes(id)) continue; L.push(id); if (u === BASLANGIC) L.unshift('var:' + u.id); yaz(L); this.sayac++; this.onVer?.(u, hemen); n++; } return n; },
+  isle(info, hemen) { const L = oku(), T = info?.nonSubscriptionTransactions || []; let n = 0; for (const t of T) { const id = t.transactionIdentifier, u = HEPSI.find(x => x.id === t.productIdentifier); if (!u || L.includes(id)) continue; L.push(id); if (u.tek) L.unshift('var:' + u.id); yaz(L); this.sayac++; this.onVer?.(u, hemen); n++; } return n; },
   async ac() { const cap = window.capacitorExports, c = window.USTURLAP?.revenuecat; if (!cap?.Capacitor?.isNativePlatform?.()) return; const key = c?.[cap.Capacitor.getPlatform()]; if (!key) return; this.durum = 'aciliyor';
     try { const P = this.P = cap.registerPlugin('Purchases'); await P.configure({ apiKey: key }); P.addCustomerInfoUpdateListener(i => this.isle(i?.customerInfo || i)); await this.yenile(); this.isle((await P.getCustomerInfo()).customerInfo); } catch (e) { console.warn('mağaza açılamadı', e); this.durum = 'hata'; this.onDegis?.(); } },
   async yenile() { const { products } = await this.P.getProducts({ productIdentifiers: HEPSI.map(x => x.id), type: 'NON_SUBSCRIPTION' }); this.urun.clear(); for (const p of products) this.urun.set(p.identifier, p); this.durum = products.length ? 'hazir' : 'hata'; this.onDegis?.(); },

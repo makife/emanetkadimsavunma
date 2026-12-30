@@ -25,7 +25,7 @@ export const ACH = [
   { k: 'wins', v: 5, n: 'Emin eller', r: 300 }, { k: 'wins', v: 30, n: 'Emanetçi', r: 1500 }, { k: 'combo', v: 25, n: 'Durdurulamaz', r: 500, max: 1 }, { k: 'pow', v: 200, n: 'Kudretli', r: 700 },
   { k: 'stars', v: 24, n: 'Yarım gökyüzü', r: 1000 }, { k: 'stars', v: 78, n: 'Bütün yıldızlar', r: 5000 }, { k: 'own', v: 25, n: 'Koleksiyoncu', r: 1500 }, { k: 'dv', v: 2, n: 'İkinci devir', r: 3000 }, { k: 'dv', v: 5, n: 'Zamanı aşan', r: 12000 }, { k: 'dv', v: 10, n: 'Ebedi bekçi', r: 40000 }, { k: 'chain', v: 5, n: 'Uzun sefer', r: 1200 }, { k: 'chain', v: 15, n: 'Dinlenmeyen', r: 6000 }, { k: 'stars', v: 90, n: 'Gökkubbe', r: 8000 }, { k: 'own', v: 60, n: 'Hazinedar', r: 10000 }];
 const day = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-const fresh = () => ({ v: 1, dv: 1, dp: -1, coin: 150, xp: 0, lv: 1, c: { 0: 1 }, w: { 0: 1 }, p: { sok: 1 }, e: {}, gift: 0, pl: { 0: { s: [0, 0, 0], b: 0 } }, sel: { c: 0, w: 0, p: 0, m: 0, d: 1, e: [-1, -1, -1, -1], b: {}, g: -1 }, st: { kills: 0, boss: 0, wins: 0, pow: 0, combo: 0, earn: 0, plays: 0, chain: 0, best: 0, time: 0 }, ach: {}, ms: null, set: { q: 'auto', fps: 60, vol: 8, mus: 7, sens: 5, shake: 1, vib: 1, left: 0, show: 0, isik: 5, fr: 1, fs: 1, fb: 1, fv: 1, fo: 1, fn: 0 }, az: {}, azOn: {}, dy: {}, gl: {}, gs: 0, wk: null, lg: null, ad: '', kim: null });
+const fresh = () => ({ v: 1, dv: 1, dp: -1, coin: 150, xp: 0, lv: 1, c: { 0: 1 }, w: { 0: 1 }, p: { sok: 1 }, e: {}, gift: 0, pl: { 0: { s: [0, 0, 0], b: 0 } }, sel: { c: 0, w: 0, p: 0, m: 0, d: 1, e: [-1, -1, -1, -1], b: {}, g: -1 }, st: { kills: 0, boss: 0, wins: 0, pow: 0, combo: 0, earn: 0, plays: 0, chain: 0, best: 0, time: 0 }, ach: {}, ms: null, set: { q: 'auto', fps: 60, vol: 8, mus: 7, sens: 5, shake: 1, vib: 1, left: 0, show: 0, isik: 5, fr: 1, fs: 1, fb: 1, fv: 1, fo: 1, fn: 0 }, az: {}, azOn: {}, dy: {}, gl: {}, gs: 0, wk: null, lg: null, ad: '', kim: null, rk: null });
 export const S = fresh();
 { const j = L.get(KEY); let o = null; try { o = j && JSON.parse(j); } catch { } const def = fresh();
   if (o) { Object.assign(S, def, o); for (const k of ['sel', 'st', 'set']) S[k] = { ...def[k], ...o[k] }; }
@@ -64,8 +64,11 @@ export function kullan() { const o = {}; for (const a of AZIK) if (S.azOn[a.id] 
 export function buyK(k, i) { const L = k === 'dy' ? BOYA : ISILTI; if (S[k][i]) return true; if (S.coin < L[i].price) return false; S.coin -= L[i].price; S[k][i] = 1; save(); return true; }
 export const setBilgi = s => { const P = [['c', s.c], ['w', s.w], ['e', s.e]].filter(([k, i]) => !own(k, i)), t = P.reduce((a, [k, i]) => a + LIST[k][i].price, 0); return { P, tam: t, fiyat: Math.round(t * .75 / 10) * 10 }; };
 export function buySet(s) { const b = setBilgi(s); if (!b.P.length || S.coin < b.fiyat) return false; S.coin -= b.fiyat; for (const [k, i] of b.P) S[k][i] = 1; save(); return true; }
-export function ver(u) { S.coin += u.coin; if (u.c !== undefined) S.c[u.c] ||= 1; if (u.az) for (const a of AZIK) S.az[a.id] = (S.az[a.id] || 0) + u.az; save(); } // satın alınan paket
+export function ver(u) { S.coin += u.coin || 0; if (u.c !== undefined) S.c[u.c] ||= 1; if (u.az) for (const a of AZIK) S.az[a.id] = (S.az[a.id] || 0) + u.az; save(); } // satın alınan paket
 export function stat(k, n, max) { weekly().forEach(({ m }) => { if (HAF[m.i].k === k && !m.done) m.n = max ? Math.max(m.n, n) : m.n + n; }); S.st[k] = max ? Math.max(S.st[k], n) : S.st[k] + n; missions().forEach(({ m }) => { if (MIS[m.i].k === k && !m.done) m.n = max ? Math.max(m.n, n) : m.n + n; }); }
+// reklam izleyerek akçe: günde sınırlı hak
+export const izleHak = n => S.rk?.d === day() ? Math.max(0, n - S.rk.n) : n;
+export function izledi(akce) { if (S.rk?.d !== day()) S.rk = { d: day(), n: 0 }; S.rk.n++; S.coin += akce; stat('earn', akce); save(); }
 export function earn(n) { S.coin += n; stat('earn', n); soon(); }
 export function xp(n) { S.xp += n; let up = 0; while (S.xp >= need(S.lv)) { S.xp -= need(S.lv); S.lv++; up++; S.coin += 50 + S.lv * 10; } soon(); return up; }
 // --- market

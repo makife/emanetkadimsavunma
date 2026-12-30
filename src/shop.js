@@ -19,7 +19,8 @@ export const SETLER = [
 export const PAKET = [
   { id: 'akce_avuc', n: 'Bir avuç akçe', coin: 1500, k: 0 }, { id: 'akce_kese', n: 'Akçe kesesi', coin: 5000, k: 1 }, { id: 'akce_torba', n: 'Dolu kese', coin: 12000, k: 2 },
   { id: 'akce_sandik', n: 'Akçe sandığı', coin: 28000, k: 3 }, { id: 'akce_hazine', n: 'Hazine sandığı', coin: 75000, k: 4 }, { id: 'akce_saray', n: 'Saray hazinesi', coin: 180000, k: 5 }];
-export const BASLANGIC = { id: 'baslangic_paketi', n: 'Sefer başlangıç paketi', coin: 5000, c: 1, az: 2, k: 6 }; // hesap başına bir kez
+export const BASLANGIC = { id: 'baslangic_paketi', n: 'Sefer başlangıç paketi', coin: 5000, c: 1, az: 2, k: 6, tek: 1 }; // hesap başına bir kez
+export const REKLAMSIZ = { id: 'reklamsiz', n: 'Reklamları kaldır', coin: 0, tek: 1 }; // kalıcı ürün
 const KUMAS = /^(etek\d+|kaftan|cubbe|dolama|salkim):(silk|wool)$/, WB = [.50, .045, .05];
 export const boyanir = c => c.parts.split(' ').some(p => /^(etek\d+|kaftan|cubbe|dolama|salkim)$/.test(p) && !/^etek(9|1[0-3]|18|19)$/.test(p));
 const dc = new Map();

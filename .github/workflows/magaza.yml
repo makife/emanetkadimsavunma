@@ -52,6 +52,10 @@ jobs:
       DERLEME_NO: ${{ needs.denetim.outputs.derleme }}
       REVENUECAT_ANDROID: ${{ vars.REVENUECAT_ANDROID }}
       SUNUCU_URL: ${{ vars.SUNUCU_URL }}
+      ADMOB_ANDROID_APP: ${{ vars.ADMOB_ANDROID_APP }}
+      ADMOB_ANDROID_GECIS: ${{ vars.ADMOB_ANDROID_GECIS }}
+      ADMOB_ANDROID_ODUL: ${{ vars.ADMOB_ANDROID_ODUL }}
+      REKLAM_DENEME: ${{ vars.REKLAM_DENEME || (secrets.ANDROID_KEYSTORE_BASE64 == '' && '1' || '') }}
       GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
       GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
     steps:
@@ -114,6 +118,10 @@ jobs:
       DERLEME_NO: ${{ needs.denetim.outputs.derleme }}
       REVENUECAT_IOS: ${{ vars.REVENUECAT_IOS }}
       SUNUCU_URL: ${{ vars.SUNUCU_URL }}
+      ADMOB_IOS_APP: ${{ vars.ADMOB_IOS_APP }}
+      ADMOB_IOS_GECIS: ${{ vars.ADMOB_IOS_GECIS }}
+      ADMOB_IOS_ODUL: ${{ vars.ADMOB_IOS_ODUL }}
+      REKLAM_DENEME: ${{ vars.REKLAM_DENEME }}
       GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
       GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
     steps:

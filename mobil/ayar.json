@@ -1,1 +1,23 @@
-{"revenuecat": {"ios": "", "android": ""}, "sunucu": "", "google": {"web": "", "ios": ""}}
+{
+  "revenuecat": {
+    "ios": "",
+    "android": ""
+  },
+  "sunucu": "",
+  "google": {
+    "web": "",
+    "ios": ""
+  },
+  "reklam": {
+    "android": {
+      "uygulama": "",
+      "gecis": "",
+      "odul": ""
+    },
+    "ios": {
+      "uygulama": "",
+      "gecis": "",
+      "odul": ""
+    }
+  }
+}

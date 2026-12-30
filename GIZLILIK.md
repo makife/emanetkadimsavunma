@@ -8,10 +8,11 @@ Bu politika, Ergan Game&App tarafından geliştirilen **Emanet: Kadim Savunma** 
 
 - Google hesabınla, iPhone'da ayrıca Apple hesabınla giriş yapabilirsin. Giriş isteğe bağlıdır, misafir olarak da oynayabilirsin.
 - Konum, rehber, fotoğraf galerisi, kamera ya da mikrofon erişimi istemeyiz.
-- Oyunda reklam, reklam kimliği ya da reklam amaçlı izleme yoktur. Verilerini satmayız.
+- Oyunda Google AdMob reklamları gösterilebilir. Kişiselleştirilmemiş reklam isteriz: reklamlar ilgi alanlarına ya da geçmiş davranışlarına göre seçilmez. "Reklamları kaldır" ürününü alırsan reklam gösterilmez.
+- Verilerini para karşılığı satmayız.
 - Misafir oynarsan oyun kaydın telefonunda kalır. Giriş yaparsan hesabına da kaydedilir.
 - Hesabını ve verilerini istediğin zaman [silebilirsin](#hesap-silme).
-- Giriş, uygulama içi satın alma ve çevrimiçi sıralama her sürümde bulunmayabilir. Aşağıdaki ilgili bölümler, bu özelliklerin sunulduğu sürümler için geçerlidir.
+- Giriş, reklam, uygulama içi satın alma ve çevrimiçi sıralama her sürümde bulunmayabilir. Aşağıdaki ilgili bölümler, bu özelliklerin sunulduğu sürümler için geçerlidir.
 
 ## Hangi verileri, neden işliyoruz
 
@@ -39,7 +40,21 @@ Amaç, aldığın akçeyi vermek, yarım kalan satın almayı tamamlamak ve saht
 ### 4. Çevrimiçi sıralama
 Sıralama sunulan sürümlerde yazdığın oyuncu adı, oyuncu kimliğin, haftalık puanın ve oyun ilerlemen sunucumuza gönderilir. **Oyuncu adın, puanın ve ilerlemen diğer oyunculara görünür.** Bu yüzden gerçek adını yazmamanı öneririz.
 
-### 5. Sunucu bağlantısı
+### 5. Reklamlar
+Reklam sunulan sürümlerde mekân sonunda geçiş reklamı, sen istersen ödüllü reklam gösterilir. Reklamları Google AdMob sağlar. Google bunun için şunları işler:
+
+- IP adresin ve buna dayalı yaklaşık konumun
+- reklam kimliği gibi cihaz ve uygulama tanımlayıcıları (telefonunda kapatmadıysan)
+- cihaz modeli, işletim sistemi, dil gibi teknik bilgiler
+- reklamı görme, izleme ve dokunma bilgileri ile uygulama performansı ve hata bilgileri
+
+Amaç reklamı göstermek, aynı reklamın tekrarını sınırlamak, sonucu ölçmek ve sahteciliği önlemektir. Kişiselleştirilmemiş reklamlarda da bu veriler bu amaçlarla kullanılır. Google'ın verileri nasıl kullandığı: <https://policies.google.com/technologies/partner-sites>
+
+Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre gibi iznin gerektiği yerlerde reklam göstermeden önce iznini sorarız. Oradaysan iznini oyunun Ayarlar sayfasındaki "Reklam izinleri" bölümünden değiştirebilirsin. Reklam kimliğini telefonunun ayarlarından sıfırlayabilir ya da silebilirsin.
+
+"Reklamları kaldır" ürününü aldıktan sonraki açılışlarda reklam hizmeti hiç başlatılmaz.
+
+### 6. Sunucu bağlantısı
 Oyun sunucumuza bağlandığında IP adresin, istek zamanı ve cihazının gönderdiği temel bağlantı bilgileri işlenir. Bunları sunucuyu çalıştırmak, hataları bulmak ve kötüye kullanımı önlemek için kullanırız.
 
 ## Verileri kimlerle paylaşıyoruz
@@ -47,6 +62,7 @@ Oyun sunucumuza bağlandığında IP adresin, istek zamanı ve cihazının gönd
 Yalnızca oyunun çalışması için gereken hizmetlerle:
 
 - **Google ve Apple** (giriş ve ödeme): kendi gizlilik politikaları geçerlidir
+- **Google AdMob** (reklam): <https://policies.google.com/privacy>
 - **RevenueCat** (satın alma doğrulama): <https://www.revenuecat.com/privacy>
 - **Google Cloud** (sunucu): <https://cloud.google.com/terms/cloud-privacy-notice>
 - **Neon** (hesap, oyun kaydı ve sıralama veritabanı): <https://neon.com/privacy-policy>
@@ -74,6 +90,7 @@ Misafir oynuyorsan silme talebine oyuncu adını ve yaklaşık puanını ya da s
 - **Telefondaki kayıt:** Uygulamayı kaldırdığında ya da uygulama verilerini temizlediğinde telefonundan silinir. Yedekteki kopyayı Google ya da Apple hesabından silebilirsin.
 - **Sıralama verileri:** Sen silinmesini isteyene ya da sıralama hizmeti kapanana kadar tutulur.
 - **Sunucu bağlantı kayıtları:** En çok 30 gün tutulur.
+- **Reklam verileri:** Google tarafından, Google'ın kendi saklama sürelerine göre tutulur. Biz bu verileri kişi bazında görmeyiz.
 - **Satın alma kayıtları:** Satın almaları doğrulamak, iade ve yasal yükümlülükler için gerektiği sürece tutulur.
 
 ## Hakların
@@ -104,10 +121,11 @@ This policy covers the Android and iOS versions of **Emanet: Kadim Savunma** (`c
 
 - You can sign in with Google, or also with Apple on iPhone. Signing in is optional and you can also play as a guest.
 - We do not ask for access to your location, contacts, photo library, camera or microphone.
-- The game has no ads, no advertising ID and no tracking for advertising. We do not sell your data.
+- The game may show Google AdMob ads. We request non-personalised ads, so ads are not chosen based on your interests or past behaviour. If you buy "Reklamları kaldır" (Remove ads), no ads are shown.
+- We do not sell your data for money.
 - If you play as a guest, your saved game stays on your phone. If you sign in, it is also saved to your account.
 - You can [delete your account and data](#account-deletion) at any time.
-- Sign-in, in-app purchases and the online leaderboard may not be available in every version. The sections about them apply to versions that offer them.
+- Sign-in, ads, in-app purchases and the online leaderboard may not be available in every version. The sections about them apply to versions that offer them.
 
 ## What we process and why
 
@@ -119,11 +137,13 @@ This policy covers the Android and iOS versions of **Emanet: Kadim Savunma** (`c
 
 **Online leaderboard.** In versions that offer the leaderboard, your player name, player ID, weekly score and game progress are sent to our server. **Your player name, score and progress are visible to other players**, so we suggest not using your real name.
 
+**Ads.** In versions with ads, an ad may appear at the end of a level, and rewarded ads play only if you choose them. Google AdMob provides the ads. For this, Google processes your IP address and the approximate location based on it, device and app identifiers such as the advertising ID (unless you turned it off), technical data such as device model, operating system and language, your views of and taps on ads, and app performance and crash data. This is used to show ads, limit repeats, measure results and prevent fraud, also for non-personalised ads. See [how Google uses data](https://policies.google.com/technologies/partner-sites). Where consent is required, such as the European Economic Area, the UK and Switzerland, we ask before showing ads, and you can change your choice under "Reklam izinleri" (Ad permissions) in the game's settings. You can reset or delete the advertising ID in your phone's settings. After you buy "Reklamları kaldır", the ad service is not started on later launches.
+
 **Server connection.** When the game connects to our server, your IP address, the time of the request and basic connection details sent by your device are processed. We use them to run the server, find errors and prevent abuse.
 
 ## Who receives data
 
-Only the services needed to run the game: [RevenueCat](https://www.revenuecat.com/privacy) (purchase verification), [Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice) (server), [Neon](https://neon.com/privacy-policy) (database for accounts, saved games and leaderboard), and Google and Apple (sign-in and payment, under their own policies). They may process data outside your country. We respond to valid requests from authorities where the law requires it.
+Only the services needed to run the game: [Google AdMob](https://policies.google.com/privacy) (ads), [RevenueCat](https://www.revenuecat.com/privacy) (purchase verification), [Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice) (server), [Neon](https://neon.com/privacy-policy) (database for accounts, saved games and leaderboard), and Google and Apple (sign-in and payment, under their own policies). They may process data outside your country. We respond to valid requests from authorities where the law requires it.
 
 ## Security
 
@@ -146,6 +166,7 @@ If you play as a guest, include your player name and approximate score, or your 
 - **On your phone:** removed when you uninstall the app or clear its data. You can delete backup copies from your Google or Apple account.
 - **Leaderboard data:** kept until you ask us to delete it or the leaderboard closes.
 - **Server connection logs:** kept for up to 30 days.
+- **Ad data:** kept by Google under its own retention periods. We do not see this data for individual people.
 - **Purchase records:** kept as long as needed for verification, refunds and legal obligations.
 
 ## Your rights
