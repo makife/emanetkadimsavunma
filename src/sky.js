@@ -31,7 +31,8 @@ export const SKIES = [
   { sun: new THREE.Vector3(-0.58, 0.58, -0.40).normalize(), col: new THREE.Vector3(1.0, 0.88, 0.68).multiplyScalar(8.4), exp: 0.96, mode: 3 },   // 26 topkapı
   { sun: new THREE.Vector3(0.80, 0.24, 0.46).normalize(), col: new THREE.Vector3(1.0, 0.52, 0.28).multiplyScalar(8), exp: 1.30, mode: 1 },      // 27 otağ
   { sun: new THREE.Vector3(0.44, 0.82, 0.34).normalize(), col: new THREE.Vector3(1.0, 0.86, 0.62).multiplyScalar(11), exp: 1.75, mode: 3 },     // 28 haritahane
-  { sun: new THREE.Vector3(0.60, 0.46, 0.58).normalize(), col: new THREE.Vector3(0.52, 0.68, 1.0).multiplyScalar(2.9), exp: 2.45, mode: 2 }];   // 29 haliç  // 5 çarşı: kubbe pencerelerinden süzülen ışık
+  { sun: new THREE.Vector3(0.60, 0.46, 0.58).normalize(), col: new THREE.Vector3(0.52, 0.68, 1.0).multiplyScalar(2.9), exp: 2.45, mode: 2 },   // 29 haliç
+  { sun: new THREE.Vector3(-0.66, 0.50, -0.44).normalize(), col: new THREE.Vector3(0.50, 0.70, 1.0).multiplyScalar(3.2), exp: 2.45, mode: 2 }];   // 30 mezarlık   // 29 haliç  // 5 çarşı: kubbe pencerelerinden süzülen ışık
 export const FSQ = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 const NOISE_HQ = `
 float hash12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }

@@ -37,6 +37,7 @@ function duzelt() {
   if (S.dv === 1 && S.pl[PLACES.length - 1]?.s.some(x => x > 0)) S.dv = 2; S.sel.d = Math.min(Math.max(1, S.sel.d || 1), S.dv);
   if (S.pl[15]?.s.some(x => x > 0)) S.pl[16] ||= { s: [0, 0, 0], b: 0 };
   if (S.pl[25]?.s.some(x => x > 0)) S.pl[26] ||= { s: [0, 0, 0], b: 0 };
+  if (S.pl[29]?.s.some(x => x > 0)) S.pl[30] ||= { s: [0, 0, 0], b: 0 };
   if (!S.c[S.sel.c]) S.sel.c = 0; if (!S.w[S.sel.w]) S.sel.w = 0; if (!S.pl[S.sel.p]) S.sel.p = 0; }
 // buluttan gelen kayıt: cihaza özgü ayarlar yerinde kalır
 export function yukle(o) { const set = S.set, d = fresh(); for (const k in S) delete S[k]; Object.assign(S, d, o, { set }); for (const k of ['sel', 'st']) S[k] = { ...d[k], ...o[k] }; duzelt(); clearTimeout(tm); L.set(KEY, JSON.stringify(S)); }

@@ -14,7 +14,7 @@ SAVAŞ
 • Güçleri havada da kullan, düşmanın tepesine in
 • Devlerin saldırılarını önceden gör, kaç ve sersemledikleri anda yüklen
 
-30 MEKÂN
+31 MEKÂN
 Kapalıçarşı, Kapadokya, Galata Kulesi, Yerebatan Sarnıcı, Göbeklitepe, Pamukkale, Nemrut Dağı, Topkapı Avlusu ve daha fazlası. Her birinde koruyacağın emanet ayrı.
 
 30 KARAKTER, 32 SİLAH
