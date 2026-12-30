@@ -8,7 +8,8 @@ export const POW = [
   { id: 'sok', n: 'Şok dalgası', price: 0, d: 'Silahı yere saplar, çevredeki herkesi geri savurur.' },
   { id: 'alev', n: 'Alev hilali', price: 500, d: 'Üç ateş hilali önündeki sırayı biçer.' },
   { id: 'yildirim', n: 'Yıldırım', price: 1200, d: 'Gökten zincirleme şimşek iner, dokuz düşmana sıçrar.' },
-  { id: 'ayaz', n: 'Ayaz', price: 1800, d: 'Beş saniye dondurur. Donmuş düşman iki kat hasar alır.' }];
+  { id: 'ayaz', n: 'Ayaz', price: 1800, d: 'Beş saniye dondurur. Donmuş düşman iki kat hasar alır.' },
+  { id: 'yoldas', n: 'Yoldaşlar', price: 3200, d: 'Boru çalar, savaşçılar yardıma gelir. Meydandaki düşmanı silahlarıyla biçip kaybolurlar.' }];
 export const RANKS = [[1, 'Çırak'], [3, 'Nefer'], [5, 'Onbaşı'], [8, 'Bölükbaşı'], [12, 'Çorbacı'], [16, 'Sancaktar'], [20, 'Alaybeyi'], [25, 'Sancakbeyi'], [30, 'Beylerbeyi'], [40, 'Vezir'], [55, 'Sadrazam'], [75, 'Gazi'], [100, 'Efsane']];
 export const RAR = ['Sıradan', 'Seçkin', 'Nadir', 'Efsanevi'], MAXLV = 5; export const maxLv = () => 5 * S.dv; // her devirde beş kademe daha açılır
 export const MODES = [{ n: 'Normal', hp: 1, c: 1 }, { n: 'Zor', hp: 1.8, c: 1.6 }, { n: 'Efsane', hp: 3, c: 2.4 }];

@@ -62,7 +62,18 @@ export class Sfx {
   spawn(e) { if (e.f.n === 'Dev') { this.play('devgel', { p: { x: e.p.x * .5, y: 2, z: e.p.z * .5 }, v: 1.3, w: .5, j: 0, pri: 4 }); this.duck(.4, 1.5, 1); } else if (!e.small) { this.play('dogus', { p: e.p, v: 1.2, gap: .15 }); if (Math.random() < .5) this.growl(e, .9); } }
   // --- süper güçler
   charge(k, g) { this.play(k + '_dol', { p: this.hd(g), v: 1.05, j: 0, w: .4, pri: 4 }); this.man(g, 'guc', .9); }
-  release(k, g) { this.play(k, { v: 1.15, j: .015, w: .35, pri: 5 }); this.duck({ sok: .15, alev: .35, yildirim: .12, ayaz: .3 }[k], .7, 1.1); }
+  release(k, g) { this.play(k, { v: 1.15, j: .015, w: .35, pri: 5 }); this.duck({ sok: .15, alev: .35, yildirim: .12, ayaz: .3, yoldas: .3 }[k], .7, 1.1); }
+  // kuşlar ve yoldaşlar
+  kusKalk(p, T) { this.play('kanat', { p, v: 1.1, r: 1.15 / T.s ** .5, pri: 2 }); this.play('kus_cig', { p, v: .8, r: T.kuyruk ? .78 : 1.05, gap: .4, pri: 3 }); }
+  kanat(p, T) { this.play('kanat', { p, v: .5, r: 1.3 / T.s ** .5, gap: .11 }); }
+  kusDal(p, T) { this.play('sw_hafif', { p, v: .9, r: .8, pri: 2 }); this.play('kus_cig', { p, v: 1, r: T.kuyruk ? .84 : 1.16, gap: .5, pri: 3 }); }
+  kusVur(p, T) { this.play('v_ezik', { p, v: 1, r: 1.35, gap: .05, pri: 3 }); if (T.kuyruk) this.play('parilti', { p, v: .8, r: .9, gap: .1 }); if (T.yan) this.play('alevsav', { p, v: .7, r: 1.1, gap: .15 }); }
+  kusKon(p, T) { this.play('kanat', { p, v: .6, r: 1.4 / T.s ** .5 }); }
+  yolGel(p) { this.play('sw_agir', { p, v: .9, r: .8, gap: .05, pri: 3 }); this.play('parilti', { p, v: .8, r: .8, gap: .08 }); }
+  yolIn(p) { this.play('inagir', { p, v: .9, gap: .06, pri: 4 }); this.play('tec', { p, v: .9 }); }
+  yolSav(p, a, k) { this.play(k === 2 && a.kind !== 'thrust' ? 'sw_don' : this.cls(a), { p, v: .8, r: cl(1.05 / a.dur ** .35, .86, 1.2), gap: .05, pri: 1 }); if (Math.random() < .4) this.play('e_guc', { p, v: .8, gap: .5 }); }
+  yolVur(p, a) { this.play(this.blunt(a) ? 'v_ezik' : 'v_demir', { p, v: .8, gap: .05, pri: 2 }); }
+  yolZip(p) { this.play('zipla', { p, v: .7 }); } yolAdim(p) { this.play('tec', { p, v: .35, gap: .12 }); } yolGit(p) { this.play('parilti', { p, v: 1, r: .7, gap: .05, pri: 3 }); this.play('kanat', { p, v: .5, r: .7, gap: .1 }); }
   bolt(p) { this.play('carpma', { p, v: 1.1, gap: .05, pri: 3, w: .6 }); }
   thaw(p) { this.play('ayaz_kir', { p, v: 1, pri: 3 }); }
   crescent(g, fire) { this.play('hilal', { p: this.hd(g), pri: 3 }); if (fire) this.play('alevsav', { p: this.hd(g), r: .8 }); this.duck(.6, .15, .5); }

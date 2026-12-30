@@ -1,5 +1,6 @@
 // Karakterler ve silahlar: akçe ile alınır, beş kademe geliştirilir. b: gövde dosyası, r: değer (0-3), st: [güç, hız, zırh, enerji]
 const ALL = 'base sash trous scab';
+import { KUS, kusHasar, kusAra } from './kus.js';
 export const CHARS = [
   { n: 'Serdengeçti', price: 0, r: 0, st: [50, 50, 50, 50], d: 'Dört dilimli kemha etek, zırh ve miğfer. Her işte dengeli.', parts: ALL + ' mail plate kaftan mhem arm should leg helm', tint: {}, join: [], m: {} },
   { n: 'Yeniçeri', price: 600, r: 0, st: [50, 50, 50, 78], d: 'Ak börk, al dolama. Enerjisi yüzde 45 hızlı dolar.', parts: ALL + ' dolama etek1 bork', tint: { 'trous:wool': [6, 5.6, 3.3], 'sash:silk': [.16, .30, .62] }, join: [[2, 3], [5, 6], [8, 9]], long: .45, m: { gain: 1.45 } },
@@ -81,9 +82,9 @@ export const ITEMS = [
   { n: 'Al pelerin', s: 0, price: 900, r: 0, d: 'Rüzgârda dalgalanır. Yüzde 6 hızlı koşarsın.', m: { spd: 1.06 } },
   { n: 'Tuğ', s: 0, price: 2200, r: 1, d: 'Üç at kuyruklu sancak. Enerji yüzde 25 hızlı dolar.', m: { gain: 1.25 } },
   { n: 'Çifte kılıç', s: 0, price: 3800, r: 2, d: 'Yedekte iki kılıç. Hasarın yüzde 18 artar.', m: { dmg: 1.18 } },
-  { n: 'Simurg kanadı', s: 0, price: 9500, r: 3, d: 'Efsane kuşun altın tüyleri. Bir zıplama daha kazanır, yüzde 12 hızlanırsın.', m: { jumpsAdd: 1, spd: 1.12, dmg: 1.08 } },
+  { n: 'Simurg kanadı', s: 0, price: 9500, r: 3, d: 'Efsane kuşun altın tüyleri. Simurg sırtından ateşle doğar, beş düşmanı yakar. Bir zıplama daha kazanır, yüzde 12 hızlanırsın.', m: { jumpsAdd: 1, spd: 1.12, dmg: 1.08 } },
   { n: 'Çelik omuzluk', s: 1, price: 700, r: 0, d: 'Dört kat çelik. Emanet yüzde 8 az yıpranır.', m: { armor: .92 } },
-  { n: 'Şahin', s: 1, price: 2600, r: 1, d: 'Omzundaki avcı. Kritik şansın yüzde 10 artar.', m: { crit: .10 } },
+  { n: 'Şahin', s: 1, price: 2600, r: 1, d: 'Omzundaki avcı. Beş saniyede bir havalanıp düşmana dalar. Kritik şansın yüzde 10 artar.', m: { crit: .10 } },
   { n: 'Kurt postu', s: 1, price: 4200, r: 2, d: 'Bozkırın gücü. Hasarın yüzde 12 artar, düşmanı itersin.', m: { dmg: 1.12, knock: 3 } },
   { n: 'Ejder omuzluk', s: 1, price: 8000, r: 3, d: 'Altın ejder başları. Güçlerin yüzde 25 sert vurur, emanet yüzde 12 korunur.', m: { pow: 1.25, armor: .88 } },
   { n: 'Nazar boncuğu', s: 2, price: 400, r: 0, d: 'Kem gözden korur. Emanet yüzde 7 az yıpranır.', m: { armor: .93 } },
@@ -97,7 +98,7 @@ export const ITEMS = [
   { n: 'Ok kuburu', s: 0, price: 2600, r: 1, d: 'On bir çelik uçlu ok. Zırhlı düşmana yüzde 25 fazla vurursun.', m: { pierce: 1.25, dmg: 1.06 } },
   { n: 'Saltanat sancağı', s: 0, price: 13000, r: 3, d: 'Hilal ve yıldızlı sancak. Enerji yüzde 30 hızlı dolar, hasarın yüzde 12 artar.', m: { gain: 1.30, dmg: 1.12 } },
   { n: 'Sırma apolet', s: 1, price: 1800, r: 1, d: 'Altın püsküllü paşa apoleti. Yüzde 12 fazla akçe, emanet yüzde 5 korunur.', m: { coin: 1.12, armor: .95 } },
-  { n: 'Hüma kuşu', s: 1, price: 14000, r: 3, d: 'Gölgesi başa konana taht getirir. Güçlerin yüzde 25 sert vurur, kritik şansın yüzde 10 artar.', m: { pow: 1.25, crit: .10 } },
+  { n: 'Hüma kuşu', s: 1, price: 14000, r: 3, d: 'Omzundan havalanır, üç düşmana art arda dalar. Güçlerin yüzde 25 sert vurur, kritik şansın yüzde 10 artar.', m: { pow: 1.25, crit: .10 } },
   { n: 'Cep usturlabı', s: 2, price: 5200, r: 2, d: 'Yıldızların yolunu gösterir. Enerji yüzde 15 hızlı dolar, güçlerin yüzde 12 sert vurur.', m: { gain: 1.15, pow: 1.12 } },
   { n: 'Fetih mührü', s: 2, price: 12000, r: 3, d: 'Zümrüt göbekli altın mühür. Hasarın yüzde 18 artar, emanet yüzde 10 korunur.', m: { dmg: 1.18, armor: .90 } },
   { n: 'Akik yüzük', s: 3, price: 2200, r: 1, d: 'Kanı durduran taş. Emanet yüzde 8 az yıpranır.', m: { armor: .92 } },
@@ -114,7 +115,7 @@ const pf = (q, v) => q === 'jumps' ? v + ' kez' : q === 'jumpsAdd' ? '+' + v : q
 // gerçek değerler: [ad, şimdi, sonraki kademe]
 export function facts(k, i, lv, max) { const R = [], n = Math.min(max, lv + 1), add = (a, x, y) => R.push([a, x, lv < max && y !== x ? y : null]); if (k === 'w') { const a = ARMS[i], d = l => Math.round(a.pow * 10 * (1 + LV.w * (l - 1))), s = l => (Math.round(10 / (a.dur * sure(l) * .47)) / 10 + '').replace('.', ','); add('Hasar', d(lv), d(n)); add('Saniyede vuruş', s(lv), s(n)); if (a.crit) add('Kritik', '+%' + Math.round(a.crit * 100)); if (a.pierce) add('Zırhlıya hasar', '×' + (a.pierce + '').replace('.', ',')); if (a.zap) add('Şimşek', a.zap + ' düşmana, %50'); if (a.boom) add('Patlama', '%65 hasar'); if (a.orb > 1) add('Küre', a.orb + ' tane'); }
   else if (k === 'c') { const m = CHARS[i].m, D = l => pf('dmg', (m.dmg || 1) * (1 + LV.c * (l - 1))), A = grow(m, lv), B = grow(m, n); add('Hasar', D(lv), D(n)); for (const q in m) if (q !== 'dmg') add(PN[q], pf(q, A[q]), pf(q, B[q])); }
-  else { const m = ITEMS[i].m, V = (q, l) => { const t = Math.min(3, 1 + .2 * (l - 1)), v = m[q]; return q === 'jumpsAdd' ? v : ['crit', 'knock', 'mend'].includes(q) ? v * t : 1 + (v - 1) * t; }; for (const q in m) add(PN[q], pf(q, V(q, lv)), pf(q, V(q, n))); } return R; }
+  else { const m = ITEMS[i].m, V = (q, l) => { const t = Math.min(3, 1 + .2 * (l - 1)), v = m[q]; return q === 'jumpsAdd' ? v : ['crit', 'knock', 'mend'].includes(q) ? v * t : 1 + (v - 1) * t; }; for (const q in m) add(PN[q], pf(q, V(q, lv)), pf(q, V(q, n))); if (KUS[i]) { const T = KUS[i], d = l => Math.round(kusHasar(i, l) * 10), a = l => (Math.round(kusAra(i, l) * 10) / 10 + ' sn').replace('.', ','); add('Dalış hasarı', d(lv), d(n)); add('Dalış aralığı', a(lv), a(n)); if (T.zn > 1) add('Dalış hedefi', T.zn + ' düşman'); } } return R; }
 const eV = (q, v, l) => { const t = Math.min(3, 1 + .2 * (l - 1)); return q === 'jumpsAdd' ? v : ['crit', 'knock', 'mend'].includes(q) ? v * t : 1 + (v - 1) * t; };
 export const uyum = (i, lv) => Object.entries(ITEMS[i].u).map(([g, m]) => ({ g, n: SOY[g][1], t: Object.keys(m).map(q => PN[q] + ' ' + pf(q, eV(q, m[q], lv))).join(', ') })); // eşyanın soylara katkısı, gerçek değerlerle
 export function blend(m, eq, g) { const o = { ...m }; for (const [it, lv] of eq) { const k = Math.min(3, 1 + .2 * (lv - 1)); for (const M of [it.m, it.u?.[g] || {}]) for (const q in M) { const v = M[q]; if (q === 'jumpsAdd') o.jumps = (o.jumps || 1) + v; else if (['crit', 'knock', 'mend'].includes(q)) o[q] = (o[q] || 0) + v * k; else o[q] = (o[q] || 1) * (1 + (v - 1) * k); } } return o; }
