@@ -1,0 +1,7 @@
+// yeniçeri muhafız: kullanıcının GLB modeli → assets/nobet.json (geometri) + nobet_{a,n,m}.jpg
+import {NodeIO} from '@gltf-transform/core'; import {ALL_EXTENSIONS} from '@gltf-transform/extensions'; import {weld,meshopt,simplify,prune} from '@gltf-transform/functions'; import {MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer'; import sharp from 'sharp'; import fs from 'fs';
+await MeshoptEncoder.ready; await MeshoptSimplifier.ready; const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder}); const d=await io.read(process.argv[2]),r=d.getRoot();
+for(const t of r.listTextures()){ const k={diffuse:'a',normal:'n',orm:'m'}[t.getName()]; await sharp(Buffer.from(t.getImage())).resize(1024,1024,{kernel:'lanczos3'}).jpeg({quality:k==='n'?86:84,mozjpeg:true}).toFile(`assets/nobet_${k}.jpg`); t.dispose(); }
+r.listNodes().forEach(n=>n.setName('nobet')); r.listMeshes().forEach(m=>m.setName('nobet'));
+await d.transform(prune({keepAttributes:true}),weld(),simplify({simplifier:MeshoptSimplifier,ratio:.62,error:.0012}),meshopt({encoder:MeshoptEncoder,level:'high',quantizePosition:14,quantizeTexcoord:14,quantizeNormal:10}));
+const p=r.listMeshes()[0].listPrimitives()[0]; console.log('üçgen',p.getIndices().getCount()/3,'köşe',p.getAttribute('POSITION').getCount()); fs.writeFileSync('assets/nobet.json',JSON.stringify({b64:Buffer.from(await io.writeBinary(d)).toString('base64')}));

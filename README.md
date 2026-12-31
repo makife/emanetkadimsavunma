@@ -22,3 +22,7 @@ Osmanlı mekânlarında geçen üç boyutlu aksiyon oyunu. Three.js (WebGL2) ile
 `main` dalına her push'ta GitHub Actions oyunu derler. Anahtarlar tanımlıysa Google Play iç test kanalına ve TestFlight'a gönderir. Kurulum: [mobil/KURULUM.md](mobil/KURULUM.md)
 
 Sürüm adı `mobil/package.json` içindeki `version` alanından gelir. Derleme numarası her çalışmada kendiliğinden artar.
+
+## Dış model
+
+Nöbetçi yeniçeri: https://mint.gg/free-3d-models/ottoman-janissary-soldier (CC0 1.0)

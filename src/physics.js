@@ -8,7 +8,8 @@ export class World {
     const l = (r) => { const u = d[r] + (d[r + 1] - d[r]) * a, v = d[r + n] + (d[r + n + 1] - d[r + n]) * a; return u + (v - u) * c; }; const u = l(p); return (u + (l(q) - u) * b - 128) * .01; }
   grad(x, y, z, out) { const e = .13; return out.set(this.sdf(x + e, y, z) - this.sdf(x - e, y, z), this.sdf(x, y + e, z) - this.sdf(x, y - e, z), this.sdf(x, y, z + e) - this.sdf(x, y, z - e)).normalize(); }
   floor(x, z) { const m = this.m, f = (x + 18) / .125 - .5, g = (z + 18) / .125 - .5, i = Math.min(m - 2, Math.max(0, f | 0)), k = Math.min(m - 2, Math.max(0, g | 0)), a = Math.min(1, Math.max(0, f - i)), b = Math.min(1, Math.max(0, g - k)), h = this.h, p = k * m + i; return ((h[p] * (1 - a) + h[p + 1] * a) * (1 - b) + (h[p + m] * (1 - a) + h[p + m + 1] * a) * b) / 200 - 3; }
-  push(p, r, flat, v) { // küreyi yüzeyin dışına it, hızın içe bakan bileşenini sil
+  push(p, r, flat, v) { let t = false; if (this.nb) for (const o of this.nb) { const dx = p.x - o.x, dz = p.z - o.z, R = r + .20, q = dx * dx + dz * dz; if (q < R * R && p.y < o.y + 2 && p.y > o.y - .2) { const l = Math.sqrt(q) || 1e-3, k = Math.min(.4, R - l), nx = dx / l, nz = dz / l; p.x += nx * k; p.z += nz * k; if (v) { const w = v.x * nx + v.z * nz; if (w < 0) { v.x -= nx * w; v.z -= nz * w; } } t = true; } } return this.push0(p, r, flat, v) || t; } // nöbetçiler silindir
+  push0(p, r, flat, v) { // küreyi yüzeyin dışına it, hızın içe bakan bileşenini sil
     const d = this.sdf(p.x, p.y, p.z); if (d >= r) return false; const n = this.grad(p.x, p.y, p.z, this._g ||= new THREE.Vector3()); if (flat) { n.y = 0; const l = n.length(); if (l < .05) return false; n.divideScalar(l); } p.addScaledVector(n, Math.min(.4, r - d)); if (v) { const k = v.dot(n); if (k < 0) v.addScaledVector(n, -k); } return n; }
 }
 export class Debris { // havuzlanmış katı parçalar: yerçekimi, sekme, sürtünme, duvar ve zemin çarpışması
