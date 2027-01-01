@@ -86,8 +86,8 @@ export const ARMS = [
   { n: 'Bombaatar', price: 21000, r: 3, pow: 5.6, st: [100, 30, 84], d: 'Kavisli atar, düştüğü yerde patlar. Kalabalığı dağıtır.', el: [-.13, -.228, .40], hold: -.28, two: .38, tip: [.04, .80], base: [.04, .4], dur: 1, reach: 0, arc: 0, kind: 'gun', boom: 2.9, knock: 6, col: [1.8, .8, .3], mod: { ara: 1.0, sar: 6, rl: 2.8, men: 19, hiz: 24, sac: .012, g: 7, tep: .8, dip: .6, agiz: [.04, .84], ses: 'bomba_at' } }];
 // Giyilebilir eşyalar. s: yuva (0 sırt, 1 omuz, 2 tılsım, 3 yüzük); m: etkiler (kademe başına güçlenir)
 // soy: her eşya iki soya ayrı bir katkı verir
-export const SOY = { p: ['Padişah', 'Padişahlar'], y: ['Yiğit', 'Yiğitler'], a: ['Akıncı', 'Akıncılar'], b: ['Bilge', 'Bilgeler'], h: ['Hatun', 'Hatunlar'], d: ['Pehlivan', 'Pehlivanlar'] };
-[...'yyayayabhhaydpabdhybaddhpppppp'].forEach((g, i) => CHARS[i].g = g);
+export const SOY = { p: ['Padişah', 'Padişahlar'], y: ['Yiğit', 'Yiğitler'], a: ['Akıncı', 'Akıncılar'], b: ['Bilge', 'Bilgeler'], h: ['Hatun', 'Hatunlar'], d: ['Pehlivan', 'Pehlivanlar'], t: ['Asker', 'Askerler'] };
+[...'yyayayabhhaydpabdhybaddhppppppttttt'].forEach((g, i) => CHARS[i].g = g);
 export const SLOTS = ['Sırt', 'Omuz', 'Tılsım', 'Yüzük'];
 export const ITEMS = [
   { n: 'Kalkan', s: 0, price: 500, r: 0, d: 'Sırtını sağlama al. Emanet yüzde 10 az yıpranır.', m: { armor: .90 } },
@@ -118,6 +118,8 @@ export const ITEMS = [
 [{ y: { armor: .90 }, d: { knock: 3 } }, { p: { coin: 1.10 }, a: { spd: 1.08 } }, { p: { pow: 1.15 }, y: { dmg: 1.08 } }, { a: { crit: .08 }, y: { dmg: 1.08 } }, { h: { jumpsAdd: 1 }, b: { gain: 1.20 } }, { y: { dmg: 1.06 }, d: { armor: .90 } }, { a: { crit: .08 }, h: { dmg: 1.08 } }, { d: { dmg: 1.12 }, a: { spd: 1.06 } }, { p: { pow: 1.20 }, d: { knock: 4 } },
   { h: { armor: .90 }, y: { mend: .2 } }, { b: { pow: 1.15 }, p: { gain: 1.10 } }, { b: { mend: .4 }, h: { gain: 1.15 } }, { d: { dmg: 1.10 }, p: { crit: .07 } }, { d: { dmg: 1.08 }, y: { armor: .95 } }, { h: { coin: 1.12 }, b: { gain: 1.10 } }, { b: { pow: 1.18 }, a: { crit: .05 } }, { p: { dmg: 1.12 }, y: { coin: 1.10 } },
   { a: { crit: .08 }, h: { spd: 1.06 } }, { p: { dmg: 1.15 }, y: { armor: .90 } }, { y: { coin: 1.10 }, h: { armor: .92 } }, { p: { jumpsAdd: 1 }, b: { pow: 1.20 } }, { b: { gain: 1.25 }, a: { spd: 1.06 } }, { p: { pierce: 1.30 }, d: { dmg: 1.10 } }, { a: { mend: .3 }, d: { armor: .92 } }, { p: { gain: 1.25 }, b: { pow: 1.25 } }].forEach((u, i) => ITEMS[i].u = u);
+// günümüz askerleri: sekiz eşya onlara da katkı verir
+Object.entries({ Kalkan: { armor: .90 }, 'Çelik omuzluk': { armor: .92 }, Şahin: { crit: .07 }, 'Nazar boncuğu': { mend: .2 }, 'Demir yüzük': { dmg: 1.08 }, 'Ok kuburu': { spd: 1.06 }, 'Cep usturlabı': { crit: .06 }, 'Fetih mührü': { dmg: 1.12 } }).forEach(([n, m]) => { ITEMS.find(x => x.n === n).u.t = m; });
 // karakter + eşya etkilerini birleştir; kademe (1-5) etkiyi yüzde 20'şer büyütür
 // karakter kademesi: kendi özellikleri kademe başına yüzde 15 güçlenir
 export const grow = (m, lv) => { const o = {}, k = Math.min(3, 1 + .15 * (lv - 1)); for (const q in m) o[q] = q === 'jumps' ? m[q] : q === 'crit' || q === 'knock' || q === 'mend' ? Math.min(q === 'crit' ? .8 : 99, m[q] * k) : q === 'dmg' || q === 'spd' && m[q] < 1 ? m[q] : Math.max(.3, 1 + (m[q] - 1) * k); return o; };
