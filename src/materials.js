@@ -28,14 +28,14 @@ const PULSE = `uniform vec4 uPulse; uniform vec3 uPulseCol; float pulseRing(vec3
 const ONCE = { carpet: 5, tile: 4, gold: 4, marble: 3, wood: 3, ice: 3, lead: 2, stone: 2, relief: 2, dirt: 0, sand: 0, lawn: 0 }, once = (m, k) => { const r = ONCE[k] ?? 1; m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -r * 24; return m; };
 export function archMaterial(T, kind, env) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMap: env, side: kind === 'relief' || kind === 'tile' ? THREE.FrontSide : THREE.DoubleSide });
-  const kt = { lawn: 1.75, petal: 1.9, leaf: 1.7 }[kind] || 1, defs0 = { stone: '#define STONE\n#define ROCK', tile: '#define TILE', relief: '#define RELIEF\n#define ROCK', dirt: '#define ROCK' }[kind] || '#define PLAIN' + (kind === 'lamp' ? '\n#define LAMP' : kind === 'gold' ? '\n#define AUR' : ''); const defs = defs0 + '\n#define KTINT ' + kt.toFixed(2);
+  const kt = { lawn: 1.35, petal: 1.9, leaf: 1.7 }[kind] || 1, defs0 = { stone: '#define STONE\n#define ROCK', tile: '#define TILE', relief: '#define RELIEF\n#define ROCK', dirt: '#define ROCK' }[kind] || '#define PLAIN' + (kind === 'lamp' ? '\n#define LAMP' : kind === 'gold' ? '\n#define AUR' : ''); const defs = defs0 + '\n#define KTINT ' + kt.toFixed(2);
   m.onBeforeCompile = s => {
     use(s, ['uCube', 'uTime', 'uCore', 'uCoreCol', 'uCorePos', 'uLmScale', 'uReflect', 'uReflOn', 'uRes', 'uSunDir', 'uPulse', 'uPulseCol', 'uHero']);
-    Object.assign(s.uniforms, { tA: { value: T.a }, tN: { value: T.n }, tM: { value: T.m } });
+    Object.assign(s.uniforms, { tA: { value: T.a }, tN: { value: T.n } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 color; attribute vec3 _lma; attribute float _lmb; varying vec4 vC,vL; varying vec2 vU; varying vec3 vW;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n vC=color; vU=uv; vL=vec4(_lma*_lma,_lmb*_lmb); vW=(modelMatrix*vec4(position,1.)).xyz;`);
     s.fragmentShader = defs + '\n' + s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D tA,tN,tM,uReflect; uniform vec2 uLmScale,uRes; uniform vec2 uAmb; uniform float uTime,uCore,uReflOn,uWet,uSnow; uniform vec3 uBladeCol,uGl; uniform vec3 uCoreCol,uCorePos,uSunDir; uniform vec4 uHero; varying vec4 vC,vL; varying vec2 vU; varying vec3 vW; ${NOISE} ${FRAME} ${PULSE}
+uniform sampler2D tA,tN,uReflect; uniform vec2 uLmScale,uRes; uniform vec2 uAmb; uniform float uTime,uCore,uReflOn,uWet,uSnow; uniform vec3 uBladeCol,uGl; uniform vec3 uCoreCol,uCorePos,uSunDir; uniform vec4 uHero; varying vec4 vC,vL; varying vec2 vU; varying vec3 vW; ${NOISE} ${FRAME} ${PULSE}
 #ifdef LITE
 ${CUBE}
 #endif
@@ -48,7 +48,7 @@ vec3 gN; float gAO,gR,gM,gWet; vec2 gUV;`)
     float a=b-h,c=(h+1./ns)-ph; q-=dl*clamp(a/max(a+c,1e-4),0.,1.); gUV=q;
     vec3 Ls=normalize((viewMatrix*vec4(uSunDir,0.)).xyz)*tbn; float hs=textureGrad(tN,q,dx,dy).b; if(Ls.z>0.){ for(int i=1;i<6;i++){ float f=float(i)*.16; selfSh=min(selfSh,1.-smoothstep(0.,.25,textureGrad(tN,q+Ls.xy/max(Ls.z,.2)*.02*f,dx,dy).b-(hs+f))); } } } }
   #endif
-  vec4 alb=texture2D(tA,gUV); vec3 nx=texture2D(tN,gUV).xyz; vec3 orm=texture2D(tM,gUV).xyz;
+  vec4 alb=texture2D(tA,gUV); vec4 nx4=texture2D(tN,gUV); vec3 nx=nx4.xyz; vec3 orm=vec3(mix(.62,1.,smoothstep(.0,.5,nx.b)),alb.a,nx4.a); // dokular: renk+pürüz, normal+yükseklik+metal
   #ifdef STONE
   { float k=vn2(vW.xz*.35+vW.y*.5); 
    #ifndef LITE
@@ -58,7 +58,10 @@ vec3 gN; float gAO,gR,gM,gWet; vec2 gUV;`)
   #else
   alb.rgb*=mix(.86,1.08,vC.r)*KTINT;
   #endif
-  float wear=vC.g*smoothstep(.15,.75,nx.b+.25*vn3(vW*9.));
+  float wear=vC.g*smoothstep(.15,.75,nx.b+.25*vn3(vW*9.)); alb.rgb*=mix(.88,1.10,vn3(vW*.7));
+  #ifdef AUR
+  orm.g*=1.-.35*wear;
+  #endif
   #ifndef TILE
   alb.rgb=mix(alb.rgb,alb.rgb*1.28+.02,wear*.65); alb.rgb=mix(alb.rgb,alb.rgb*vec3(.42,.38,.30),clamp((vC.b*.75+.1)*smoothstep(.65,.15,nx.b)+vC.b*.25*vn3(vW*2.3),0.,.85));
   float up=normalize((vec4(gN,0.)*viewMatrix).xyz).y; float moss=0.;
@@ -71,7 +74,7 @@ vec3 gN; float gAO,gR,gM,gWet; vec2 gUV;`)
    #endif
    +.22*vC.b+.10*max(up,0.)-.05*vW.y*.3)*step(-.9,up);
   #endif
-  alb.rgb=mix(alb.rgb,vec3(.075,.085,.032)*(.6+.9*nx.b),moss*.75); orm.g=mix(orm.g,.95,moss);
+  alb.rgb=mix(alb.rgb,vec3(.075,.085,.032)*(.6+.9*nx.b),moss*.55); orm.g=mix(orm.g,.95,moss);
   #else
   float up=normalize((vec4(gN,0.)*viewMatrix).xyz).y;
   #endif
@@ -82,7 +85,7 @@ vec3 gN; float gAO,gR,gM,gWet; vec2 gUV;`)
   #endif
 
   #ifdef TILE
-  orm.g=max(orm.g,.25); gWet=max(gWet,step(vW.y,.055));
+  orm.g=max(orm.g,.11); gWet=max(gWet,step(vW.y,.055));
   #endif
   alb.rgb*=mix(1.,.55,gWet); orm.g=mix(orm.g,orm.g*.45,gWet); orm.g=mix(orm.g,.045,pud);
   #ifdef TILE
@@ -92,7 +95,7 @@ vec3 gN; float gAO,gR,gM,gWet; vec2 gUV;`)
   if(uSnow>0.){ float sk=dot(vL.rgb,vec3(.4)); float s=uSnow*smoothstep(.42,.72,up+(vn3(vW*2.1)-.5)*.5+(nx.b-.5)*.2)*smoothstep(.05,.16,sk)*smoothstep(3.0,5.4,length(vW.xz)+vn2(vW.xz*1.7)); alb.rgb=mix(alb.rgb,vec3(.80,.85,.93),s); orm.g=mix(orm.g,.62,s); orm.b*=1.-s; nx.xy=mix(nx.xy,vec2(.5)+(nx.xy-.5)*.25,s); }
   #endif
   diffuseColor.rgb=alb.rgb; gAO=orm.r*selfSh; gR=orm.g; gM=orm.b;`)
-      .replace('#include <emissivemap_fragment>', '#ifdef AUR\n totalEmissiveRadiance+=diffuseColor.rgb*uGl*uCore*(.25+.75*pow(max(0.,dot(normal,normalize(vViewPosition))),2.));\n#endif\n#ifdef LAMP\n totalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.rgb*(1.2+7.*uCore);\n#endif\n')
+      .replace('#include <emissivemap_fragment>', '#ifdef AUR\n totalEmissiveRadiance+=diffuseColor.rgb*uGl*uCore*(.10+.40*pow(max(0.,dot(normal,normalize(vViewPosition))),2.));\n#endif\n#ifdef LAMP\n totalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.rgb*(1.2+7.*uCore);\n#endif\n')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;')
       .replace('#include <normal_fragment_maps>', `vec3 tn=nx*2.-1.; tn.z=sqrt(max(.05,1.-dot(tn.xy,tn.xy))); tn.y=-tn.y; tn.xy*=mix(1.,.06,pud)*(1.+.0*gWet);
   #ifdef TILE
@@ -157,10 +160,10 @@ vec3 triN(vec3 p,vec3 b){ vec2 x=texture2D(tN,p.zy).xy*2.-1.,y=texture2D(tN,p.xz
 export function brassMaterial(T, scale = 1) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, envMapIntensity: 1.15 });
   m.onBeforeCompile = s => {
-    use(s, ['uTime', 'uCore', 'uCoreCol', 'uCorePos']); Object.assign(s.uniforms, { tA: { value: T.a }, tN: { value: T.n }, tM: { value: T.m } });
+    use(s, ['uTime', 'uCore', 'uCoreCol', 'uCorePos']); Object.assign(s.uniforms, { tA: { value: T.a }, tN: { value: T.n } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 color; varying vec4 vC; varying vec2 vU; varying vec3 vW;').replace('#include <begin_vertex>', `#include <begin_vertex>\n vC=color; vU=uv*${scale.toFixed(2)}; vW=(modelMatrix*vec4(position,1.)).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D tA,tN,tM; uniform float uTime,uCore; uniform vec3 uCoreCol,uCorePos; varying vec4 vC; varying vec2 vU; varying vec3 vW; ${FRAME}`)
-      .replace('#include <map_fragment>', 'vec3 orm=texture2D(tM,vU).xyz; vec3 bc=texture2D(tA,vU).rgb; bc=mix(bc,vec3(.80,.60,.32),vC.g*.7); diffuseColor.rgb=bc;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D tA,tN; uniform float uTime,uCore; uniform vec3 uCoreCol,uCorePos; varying vec4 vC; varying vec2 vU; varying vec3 vW; ${FRAME}`)
+      .replace('#include <map_fragment>', 'vec4 bA=texture2D(tA,vU),bN=texture2D(tN,vU); vec3 orm=vec3(mix(.55,1.,smoothstep(.0,.5,bN.b)),bA.a,bN.a); vec3 bc=bA.rgb; bc=mix(bc,vec3(.80,.60,.32),vC.g*.7); diffuseColor.rgb=bc;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(orm.g,.22,vC.g*.6);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=orm.b;')
       .replace('#include <normal_fragment_maps>', 'vec3 tn=texture2D(tN,vU).xyz*2.-1.; tn.z=sqrt(max(.05,1.-dot(tn.xy,tn.xy))); tn.y=-tn.y; normal=normalize(cotFrame(normal,-vViewPosition,vU)*tn);')
       .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
@@ -168,19 +171,23 @@ export function brassMaterial(T, scale = 1) {
       .replace('#include <lights_fragment_end>', 'radiance*=orm.r; iblIrradiance*=orm.r;\n#include <lights_fragment_end>');
   }; m.customProgramCacheKey = () => 'brass' + scale; return m;
 }
-export function bladeMaterial(uHeat) {
+export function bladeMaterial(uHeat, T) {
   const m = new THREE.MeshStandardMaterial({ color: 0xc9cfd2, roughness: .22, metalness: 1, envMapIntensity: 1.5 });
   m.onBeforeCompile = s => {
-    use(s, ['uTime']); s.uniforms.uHeat = uHeat;
+    use(s, ['uTime']); s.uniforms.uHeat = uHeat; s.uniforms.tA = { value: T.a };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 color; varying vec4 vC; varying vec2 vU;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vC=color; vU=uv;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime,uHeat; uniform vec3 uBladeCol; varying vec4 vC; varying vec2 vU; ${NOISE}`)
-      .replace('#include <roughnessmap_fragment>', `float dam=sin((fbm2(vec2(vC.b*26.,vU.y*9.))*2.6+vC.b*9.)*9.)*.5+.5; float roughnessFactor=mix(.17,.36,dam)*(1.-.5*vC.r); diffuseColor.rgb*=mix(.62,1.,dam); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95),vC.r*.7); diffuseColor.rgb*=1.-.80*vC.g;`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D tA; uniform float uTime,uHeat; uniform vec3 uBladeCol; varying vec4 vC; varying vec2 vU; ${NOISE}`)
+      .replace('#include <roughnessmap_fragment>', `vec4 cA=texture2D(tA,vec2(vC.b*5.,.635+.33*fract(vU.y*1.))); float dam=smoothstep(.16,.52,cA.g); float roughnessFactor=mix(.34,.15,dam)*(1.-.45*vC.r); diffuseColor.rgb*=mix(.40,1.05,dam); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.96),vC.r*.75); diffuseColor.rgb*=1.-.80*vC.g;  // Şam çeliği: su gibi harelenen damar dokudan`)
       .replace('#include <emissivemap_fragment>', `{ float t=vC.b, vv=vU.y<.5?vU.y:1.-vU.y; vec2 s=abs(vec2(fract(t*44.)-.5,(vv-.215)*7.5)); float sd=min(max(s.x,s.y),(s.x+s.y)*.7071)-.27; float h=hash12(vec2(floor(t*44.),3.));   // oluk boyunca sekiz kollu yıldız zinciri
    float gl=smoothstep(.085,.01,abs(sd))+.8*smoothstep(-.15,-.22,sd)+.10; gl*=.65+.35*h;
    float fl=fbm2(vec2(t*7.-uTime*1.6,uTime*.5)); float e=vC.g*gl*(.10+1.2*smoothstep(.38,.72,fl))*(.30+uHeat*2.4); float ed=pow(vC.r,3.)*uHeat*(.3+fl)*1.4; totalEmissiveRadiance+=uBladeCol*(e*2.6+ed)+vec3(1.,.9,.7)*ed*.5; }`);
   }; return m;
 }
-export function gripMaterial() { return new THREE.MeshStandardMaterial({ color: 0x23140d, roughness: .62 }); }
+export function gripMaterial(T) { // kabza: çapraz sargılı deri, sargı aralarında altın tel; doku koordinatı gövdeden çıkarılır
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { tA: { value: T.a }, tN: { value: T.n } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP,vPn;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vP=position; vPn=normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tA,tN; varying vec3 vP,vPn; float gR,gM; vec2 gB;').replace('#include <map_fragment>', `vec3 b=abs(normalize(vPn)); vec2 u=(b.x>b.z?vP.zy:vP.xy)*9.; vec4 a=texture2D(tA,u),n=texture2D(tN,u); float w=abs(fract((vP.y*46.+(b.x>b.z?vP.z:vP.x)*18.*sign(vPn.x+vPn.z)))-.5)*2.; float sr=sqrt(max(0.,1.-w*w)),te=smoothstep(.90,.96,w); gB=n.xy*2.-1.; gB.y+=(fract(vP.y*46.)-.5)*.5;
+  diffuseColor.rgb=mix(a.rgb*vec3(.62,.30,.19)*(.35+.75*sr),vec3(.95,.70,.32),te); gR=mix(a.a,.26,te); gM=te;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;').replace('#include <normal_fragment_maps>', 'normal=normalize(normal+vec3(gB*.45,0.));'); }; return m; }
 export function huskMaterial(T) {
   const m = new THREE.MeshStandardMaterial({ color: 0x1a1719, roughness: .30, metalness: 0, envMapIntensity: 1.3, flatShading: true });
   m.onBeforeCompile = s => {
@@ -261,35 +268,50 @@ export function archLite(T, kind) {
     fragmentShader: `#include <packing>
  varying highp vec3 vW; varying vec3 vN; varying vec2 vU; varying highp vec3 vS; varying vec3 vGI,vCo; varying vec4 vC; uniform vec2 uAmb; uniform sampler2D tA,tN; uniform vec3 uSunDir,uSunCol,uCoreCol,uCorePos; uniform float uCore,uTime,uWet,uSnow; uniform vec3 uGl; uniform vec2 uLmScale; uniform vec3 uFeet,uHeroC; uniform sampler2D uHS; uniform mat4 uHSM;
  ${NOISE} ${SH4} ${CUBE} ${PULSE}
- void main(){ vec3 n=normalize(gl_FrontFacing?vN:-vN); vec3 a=texture2D(tA,vU,-.3).rgb; vec3 t=texture2D(tN,vU,-.3).xyz; vec2 d=t.xy*2.-1.; d.y=-d.y;
+ void main(){ vec3 n=normalize(gl_FrontFacing?vN:-vN),V=normalize(cameraPosition-vW);
   vec3 px=dFdx(vW),py=dFdy(vW); vec2 ux=dFdx(vU),uy=dFdy(vU); float dt=ux.x*uy.y-ux.y*uy.x; vec3 Tg=(px*uy.y-py*ux.y)*sign(dt),Bt=(py*ux.x-px*uy.x)*sign(dt); float iv=inversesqrt(max(max(dot(Tg,Tg),dot(Bt,Bt)),1e-14)); 
+  vec2 U=vU;
+  #if defined(K_RELIEF)||defined(K_GOLD)
+  { vec2 vt=vec2(dot(V,Tg),dot(V,Bt))*iv/max(.38,dot(V,n)); float k=texture2D(tN,U).z; 
+   #ifdef K_RELIEF
+   U=vU-vt*(1.-k)*.022; k=texture2D(tN,U).z; U=vU-vt*(1.-k)*.022;
+   #else
+   U=vU-vt*(1.-k)*.0035;
+   #endif
+  }  // oymanın derinliği bakış açısıyla kayar
+  #endif
+  vec4 A_=texture2D(tA,U,-.35),t=texture2D(tN,U,-.35); vec3 a=A_.rgb; float rg=A_.a,mt=t.w; vec2 d=t.xy*2.-1.; d.y=-d.y;
   float wet=0.,pud=0.; float z=vn3(vW*.9);
   #ifdef K_TILE
   a*=mix(.86,1.08,vC.r); if(vW.y<.055) wet=.8;
   if(vW.y<.02) a*=exp(-(.06-vW.y)*vec3(1.7,.35,.45));
   #else
   a*=mix(.80,1.16,vC.r);
+  a*=mix(.86,1.12,z);
   #if defined(K_STONE)||defined(K_RELIEF)
-  float hh=smoothstep(.15,.75,t.z); a+=a*.22*vC.g*hh; a=mix(a,a*vec3(.42,.38,.30),clamp(vC.b*.75*(1.-hh)+vC.b*.12,0.,.85)); a=mix(a,vec3(.075,.085,.032)*(.6+.9*t.z),.7*smoothstep(.60,.86,z+.18*vC.b+.08*max(n.y,0.)-.012*vW.y));
+  float hh=smoothstep(.15,.75,t.z); a+=a*.22*vC.g*hh; a=mix(a,a*vec3(.42,.38,.30),clamp(vC.b*.75*(1.-hh)+vC.b*.12,0.,.85)); a=mix(a,vec3(.075,.085,.032)*(.6+.9*t.z),.5*smoothstep(.62,.90,z+.18*vC.b+.08*max(n.y,0.)-.012*vW.y));
   #else
   a=mix(a,a*vec3(.45,.40,.34),vC.b*.6);
+  #if defined(K_WOOD)||defined(K_GOLD)||defined(K_MARBLE)||defined(K_LEAD)
+  a+=a*.45*vC.g; rg*=1.-.30*vC.g;  // ellenen kenarlar parlar
+  #endif
   #endif
   #endif
   float rr=dot(vW.xz,vW.xz);
   #ifndef K_LAMP
-  if(uSnow>0.){ float sk=dot(vGI,vec3(.4))/uLmScale.x; float s=uSnow*smoothstep(.42,.72,n.y+(z-.5)*.5+(t.z-.5)*.2)*smoothstep(.05,.16,sk)*smoothstep(3.0,5.4,sqrt(rr)+vn2(vW.xz*1.7)); a=mix(a,vec3(.80,.85,.93),s); d*=1.-.75*s; }
+  if(uSnow>0.){ float sk=dot(vGI,vec3(.4))/uLmScale.x; float s=uSnow*smoothstep(.42,.72,n.y+(z-.5)*.5+(t.z-.5)*.2)*smoothstep(.05,.16,sk)*smoothstep(3.0,5.4,sqrt(rr)+vn2(vW.xz*1.7)); a=mix(a,vec3(.80,.85,.93),s); d*=1.-.75*s; rg=mix(rg,.62,s); mt*=1.-s; }
   #endif
   #if (defined(K_STONE)||defined(K_TILE))&&!defined(NOREFL)
   if(uWet>.5&&vW.y<.2&&n.y>.7&&rr<182.){ float q=vn2(vW.xz*.55+4.)*.62+vn2(vW.xz*1.3)*.3+.04,nr=smoothstep(74.,20.,rr); pud=smoothstep(.50,.585,q+.16*nr-.10*(t.z-.5)); wet=max(wet,max(pud,.75*smoothstep(.36,.58,q+.22*nr))); }
   #endif
 
-  vec3 N=normalize(n+(Tg*d.x+Bt*d.y)*iv*(1.-.94*pud)); a*=1.-.45*wet; float ao=mix(.55,1.,smoothstep(.0,.55,t.z));
+  vec3 N=normalize(n+(Tg*d.x+Bt*d.y)*iv*(1.-.94*pud)); a*=1.-.45*wet; rg=mix(mix(rg,rg*.5,wet),.05,pud); float ao=mix(.62,1.,smoothstep(.0,.5,t.z));
   vec3 D=normalize(vec3(uSunDir.x,.75,uSunDir.z)); float dv=clamp((1.05+dot(N,D))/(1.05+dot(n,D)),.4,2.); float nl=max(0.,dot(N,uSunDir)); float sh=nl>0.?sh4(vS):0.;
   #ifndef NOSHAD
   { float al=dot(uHeroC-vW,uSunDir); if(al>-.9&&al<14.&&sh>0.){ vec3 q=(uHSM*vec4(vW,1.)).xyz; if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.) sh*=1.-textureLod(uHS,q.xy,clamp(al*.55,0.,4.)).r*smoothstep(-.9,-.5,al); } }  // savaşçının yumuşak gölgesi
   #endif
   #ifdef K_LAWN
-  a*=1.75;
+  a=mix(vec3(dot(a,vec3(.33,.5,.17))),a,.78)*vec3(1.42,1.30,1.25);
   #endif
   #ifdef K_PETAL
   a*=1.5;
@@ -299,15 +321,16 @@ export function archLite(T, kind) {
   #endif
   vec3 co=vCo;
   #ifdef K_GOLD
-  co=vCo/(1.+dot(vCo,vec3(.9))*3.); a*=vec3(.62,.60,.56);
+  co=vCo/(1.+dot(vCo,vec3(.9))*3.); a*=.82;
   #endif
-  vec3 c=a*.3183*((vGI*dv+uAmb.x*mix(vec3(1.05,.92,.80),vec3(.92,1.,1.14),N.y*.5+.5)+co+uPulseCol*pulseRing(vW)*7.)*ao+uSunCol*nl*sh);
-  vec3 V=normalize(cameraPosition-vW);
-  #if defined(K_GOLD)||defined(K_LEAD)
-  { vec3 R=reflect(-V,N); vec3 rf=cubeRefl(vW,R,3.2)*1.25+vGI*.10; c=a*(rf*ao+uSunCol*sh*pow(max(0.,dot(N,normalize(V+uSunDir))),28.)*.9+co*.5)+c*.35; }
-  #endif
+  vec3 isk=vGI*dv+uAmb.x*mix(vec3(1.05,.92,.80),vec3(.92,1.,1.14),N.y*.5+.5)+co+uPulseCol*pulseRing(vW)*7.;
+  vec3 c=a*(1.-mt*.92)*.3183*(isk*ao+uSunCol*nl*sh);
+  // yansıma: pürüz ve metal dokudan gelir; mat yüzeyde küp harita hiç okunmaz
+  float nv=max(0.,dot(N,V)),ky=pow(1.-nv,5.); vec3 F0=mix(vec3(.04),a,mt),F=F0+(max(vec3(1.-rg),F0)-F0)*ky; float yk=max(smoothstep(.74,.42,rg),mt);
+  if(yk>.02){ vec3 R=reflect(-V,N); if(vW.y<.2) R.y=abs(R.y); vec3 rf=cubeRefl(vW,R,rg*6.2)+isk*.05*mt; float oc=clamp(dot(isk,vec3(.42)),.12,1.); c+=rf*F*yk*ao*mix(oc,1.,max(pud,.35)); }
+  if(nl*sh>.001){ float a2=max(rg*rg,.006); a2*=a2; float nh=max(0.,dot(N,normalize(V+uSunDir))),q=nh*nh*(a2-1.)+1.; c+=uSunCol*nl*sh*F*min(a2/(3.1416*q*q)*.25/max(.25,nv+.2),9.); }
   #ifdef K_GOLD
-  c+=a*uGl*uCore*(.25+.75*pow(max(0.,dot(N,V)),2.));
+  c+=a*uGl*uCore*(.10+.40*nv*nv);
   #endif
   #if defined(K_PETAL)||defined(K_LEAF)
   c+=a*.3183*(vGI*.5+uSunCol*sh4(vS)*(.16+.30*max(0.,-dot(N,uSunDir))));
@@ -315,17 +338,8 @@ export function archLite(T, kind) {
   #if defined(K_CANVAS)||defined(K_TENT)
   c+=a*uSunCol*sh4(vS)*max(0.,-dot(N,uSunDir))*.10+a*vCo*.10;
   #endif
-  #ifdef K_TILE
-  float gl=pow(max(0.,dot(N,normalize(V+uSunDir))),60.); c+=uSunCol*gl*sh*.10; c+=(vGI*.05+vCo*.05)*pow(1.-max(0.,dot(N,V)),3.);
-  #endif
   #ifdef K_LAMP
   c+=a*a*(1.2+7.*uCore);
-  #endif
-  #ifdef K_MARBLE
-  { float f=.04+.5*pow(1.-max(0.,dot(N,V)),4.); c+=cubeRefl(vW,reflect(-V,N),3.)*f*.55; }
-  #endif
-  #ifndef NOREFL
-  if(wet>.05){ float f=.03+.97*pow(1.-max(0.,dot(N,V)),5.); vec3 R=reflect(-V,N); R.y=abs(R.y); float gs=smoothstep(.15,1.,wet); c+=cubeRefl(vW,R,(1.-gs)*4.5+.4)*f*gs; c+=uSunCol*pow(max(0.,dot(N,normalize(V+uSunDir))),mix(40.,500.,pud))*sh*f*mix(.6,8.,pud); }
   #endif
   { vec3 b=vW-uFeet; c*=1.-.55*exp(-dot(b.xz,b.xz)*7.)*step(abs(b.y),.35); }
   gl_FragColor=vec4(clamp(c,0.,26.),1.); }` }), kind);

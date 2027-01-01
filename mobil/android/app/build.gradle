@@ -17,7 +17,7 @@ android {
     defaultConfig {
         applicationId "com.ergan.emanetkadimsavunma"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode((System.getenv("DERLEME_NO") ?: "30") as int)
+        versionCode((System.getenv("DERLEME_NO") ?: "31") as int)
         versionName(new groovy.json.JsonSlurper().parse(rootProject.file("../package.json")).version)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
