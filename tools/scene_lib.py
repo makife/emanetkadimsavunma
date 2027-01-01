@@ -5,7 +5,7 @@ import geo,bpy,bmesh,json,zlib,base64,time,cv2
 from mathutils import Vector,Euler
 from mathutils.bvhtree import BVHTree
 from scipy.spatial import cKDTree
-KN=['stone','tile','relief','wood','tent','canvas','carpet','dirt','lead','gold','marble','leaf','petal','plaster','lawn','lamp','sand','books','ice','bark','cobble','brick','roof','basalt']; K={k:i for i,k in enumerate(KN)}; D2=math.radians
+KN=['stone','tile','relief','wood','tent','canvas','carpet','dirt','lead','gold','marble','leaf','petal','plaster','lawn','lamp','sand','books','ice','bark','cobble','brick','roof','basalt','celik','asfalt','kamuflaj','beton','cuval','mozaik','vitrin','siva']; K={k:i for i,k in enumerate(KN)}; D2=math.radians
 def mean(n): im=cv2.imread(f'work/doku/{n}_A.png')[::8,::8,::-1]/255.; return tuple((im**2.2).mean((0,1)))
 def obj(acc,name,mats):
     me=bpy.data.meshes.new(name); me.from_pydata(acc.v,[],acc.f); uv=me.uv_layers.new(name='UVMap'); uv.data.foreach_set('uv',np.array([q for u in acc.uv for q in u],np.float32).ravel())

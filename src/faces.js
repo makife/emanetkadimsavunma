@@ -35,7 +35,13 @@ export const FACES = [
   F({ f: -4, j: -4, ck: 4, hl: 6, ch: 5, cf: -1, nl: 9, nh: 8, nd: 8, nw: -2, lp: 2, kw: .9, kt: .12 }, 'acik', 'kestane', 2, 1, 'kahve'), // Fatih
   F({ f: 4, j: 7, ck: 5, ch: 3, cf: 5, nl: 5, nh: 5, nd: 3, br: 7, el: -1, kw: 1.6, kt: .38 }, 'bugday', 'siyah', 1, 2, 'kara'), // Yavuz
   F({ f: -6, j: -5, ck: 5, hl: 8, ch: 6, nl: 7, nh: 6, nd: 5, br: 2, kw: 1.0, kt: .05 }, 'ak', 'kir', 2, 1, 'gri'), // Kanuni
-  F({ f: 7, j: 10, hl: -3, ck: 3, ch: 3, cf: 5, nw: 5, nl: 2, br: 6, mw: 3, kw: 1.5, kt: .28 }, 'esmer', 'siyah', 2, 2, 'ela')]; // IV. Murad
+  F({ f: 7, j: 10, hl: -3, ck: 3, ch: 3, cf: 5, nw: 5, nl: 2, br: 6, mw: 3, kw: 1.5, kt: .28 }, 'esmer', 'siyah', 2, 2, 'ela'), // IV. Murad
+  F({ f: -2, j: 2, ch: 3, ck: 5, hl: 5, nl: 3, nh: 4, nd: 1, br: 3, kw: 1.15, kt: .08 }, 'yanik', 'kestane', 3, 2, 'ela'), // Mehmetçik 1915
+  F({ f: -1, j: 4, ch: 2, cf: 2, ck: 2, nl: 0, nh: 1, br: 2, kw: 1.0 }, 'bugday', 'kara', 0, 0, 'kahve'), // Piyade
+  F({ f: -3, j: 5, ch: 3, ck: 5, hl: 4, nl: 1, nd: -1, br: 4, ey: -1, kw: 1.05, kt: .15 }, 'esmer', 'siyah', 0, 0, 'yesil'), // Su Altı Komandosu
+  F({ f: -2, j: 1, ch: 1, ck: 3, hl: 1, nl: -1, nh: 2, lp: 1, ey: 1, kw: .9 }, 'acik', 'kumral', 0, 0, 'mavi'), // Savaş Pilotu
+  F({ f: 2, j: 9, ch: 4, cf: 4, ck: 4, hl: 3, nl: 2, nh: 3, nw: 2, br: 6, ey: -1, kw: 1.25, kt: .18 }, 'yanik', 'siyah', 0, 0, 'gri'), // Bordo Bereli
+];
 const ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // bileşenlere ayır: yüz ve iki göz (ağ başına bir kez). Gözler dışa aktarılırken mavi işaretlenir.
 export function parts(P, C, I, n, dl = -.0635) { const par = new Int32Array(n), f = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x; }, H = new Map(), W = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i; for (let i = 0; i < n; i++) { const k = Math.round(P[i * 3] * 5000) + ',' + Math.round(P[i * 3 + 1] * 5000) + ',' + Math.round(P[i * 3 + 2] * 5000) + (C[i * 3 + 2] > .4 && C[i * 3] < .2 ? 'g' : ''), h = H.get(k); if (h === undefined) { H.set(k, i); W[i] = i; } else { W[i] = h; par[f(i)] = f(h); } } for (let i = 0; i < I.length; i += 3) { const a = f(I[i]); par[f(I[i + 1])] = a; par[f(I[i + 2])] = a; }
@@ -63,7 +69,7 @@ export const tone = a => SK[a.s];
 // --- kıl bölgeleri: sakal ve saç yoğunluğu (0-1), bağlama duruşundaki konumdan
 const tel = (x, y, z) => .5 + .5 * Math.sin(x * 310 + 1.7 * Math.sin(z * 170)) * Math.sin(y * 190 + z * 140 + 1.3 * Math.sin(x * 120));
 export function bolge(A, a, x, y, z, kadin) { const { E, lip, zF } = A, ax = Math.abs(x), dy = y - lip; let s = 0, m = 0, k = 0;
-  if (!kadin) { const ust = .001 + (E - .016 - lip) * ss(.034, .074, ax) ** 1.6, on = ss(zF - .118, zF - .098, z); s = ss(ust + .007, ust - .004, dy) * ss(-.064, -.046, dy) * on; const d2 = (ax / .027) ** 2 + ((dy - .0005) / .0095) ** 2; s *= ss(.75, 1.25, d2); if (ax < .034 && dy > 0) s *= ss(.030, .034, ax); m = ss(.036, .030, ax) * ss(.0035, .0065, dy) * ss(.0185, .0135, dy) * ss(zF - .05, zF - .035, z); if (a.b === 0 || a.b === 1) s = 0; if (a.b === 5) s *= ss(.026, .018, ax) * ss(-.004, -.010, dy); }
+  if (!kadin) { const ust = .001 + (E - .016 - lip) * ss(.034, .074, ax) ** 1.6, on = ss(zF - .118, zF - .098, z); s = ss(ust + .007, ust - .004, dy) * ss(-.064, -.046, dy) * on; const d2 = (ax / .027) ** 2 + ((dy - .0005) / .0095) ** 2; s *= ss(.75, 1.25, d2); if (ax < .034 && dy > 0) s *= ss(.030, .034, ax); m = ss(.036, .030, ax) * ss(.0035, .0065, dy) * ss(.0185, .0135, dy) * ss(zF - .05, zF - .035, z); if (a.b === 0 || a.b === 1) s = 0; if (!a.m) m = 0; if (a.b === 5) s *= ss(.026, .018, ax) * ss(-.004, -.010, dy); }
   const zc = zF - .108, fi = Math.atan2(ax, z - zc), cizgi = E + .068 - .012 * ss(.25, .6, fi) - .030 * ss(.55, .95, fi) - .062 * ss(1.0, 1.32, fi) + .012 * ss(1.35, 1.6, fi) - .052 * ss(1.75, 2.3, fi); k = ss(cizgi - .005, cizgi + .006, y); if (fi > 1.2 && fi < 1.95) k *= 1 - ss(.074, .079, ax) * ss(E + .018, E + .010, y); if (ax > .055) k *= 1 - ss(1.36, 1.44, fi) * ss(2.10, 1.98, fi) * ss(E + .014, E + .004, y); if (a.kel) k = 0; return [s, m, k]; }
 export const kilRenk = a => KIL[a.h]; export const gozRenk = a => GOZ[a.i];
 // yüzey üstünden kıl kabukları ve bıyık. Döner: {P,N,C,K,J,W,I}: konum, normal, renk, [kök xyz], [boy, yoğunluk], kemik

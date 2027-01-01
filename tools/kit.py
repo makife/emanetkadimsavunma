@@ -95,5 +95,5 @@ def flat_th(z=-.1,hill=3.,r0=24.,sea=None):
     return th
 def run(name,A,th,sky,LMP,FI=(),So=None,LV=(),**k):
     import re; t=open('src/sky.js').read(); E=re.findall(r'sun: new THREE.Vector3\(([^)]*)\).*?col: new THREE.Vector3\(([^)]*)\).multiplyScalar\(([\d.]+)\)',t)[sky]; s=[float(q) for q in E[0].split(',')]; c=[float(q)*float(E[2]) for q in E[1].split(',')]
-    json.dump([[x,z,-y,q] for x,y,z,q in FI][:32],open(f'work/{name}_fires.json','w')); finish(A,name,th,tuple(s),tuple(c),sky,LMP,soft=So,leaves=LV,**k)
+    json.dump([[x,z,-y,q] for x,y,z,q in FI][:32],open(f'work/{name}_fires.json','w')); json.dump([[float(q) for q in l] for l in LMP],open(f'work/{name}_lmp.json','w')); finish(A,name,th,tuple(s),tuple(c),sky,LMP,soft=So,leaves=LV,**k)
 def start(seed): bpy.ops.wm.read_factory_settings(use_empty=True); rnd.seed(seed); return Acc(),Acc(),[],[],[]

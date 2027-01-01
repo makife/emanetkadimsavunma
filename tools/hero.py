@@ -7,9 +7,9 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 M='work/mh/'; rng=np.random.default_rng(11); pi=math.pi; ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 bpy.ops.wm.read_factory_settings(use_empty=True)
-HR=os.environ.get('HERO_BODY',''); HB={'n':'m','c':'b','g':'f','p':'m'}.get(HR,HR); SX=('_'+HR if HR else '')+('_lo' if os.environ.get('HERO_LO') else '')
-LK2={'p':['gomlek cubbe horasan etek24 base trous sash samur scab','mail cubbe dilimli etek22 etek23 serit murkemer base trous scab','gomlek cubbe kallavi samur salkim etek22 etek23 murkemer base trous','gomlek cubbe selimi kupe samur etek24 murkemer base trous scab','gomlek cubbe mucevveze kakum salkim etek25 etek23 murkemer base trous','mail plate cenksarik etek24 arm should leg murkemer base trous'],'m':['gomlek cepken base trous sash fes scab','cubbe gomlek etek4 base trous sash kavuk','dolama etek5 base trous sash barata scab','gomlek etek6 base trous sash takke sadak arm','mail kapson etek7 base trous sash capraz bilek','gomlek cubbe etek8 base trous sash sarik celenk'],'b':['ten deri post bilek etek9 base trous','mail plate bigbel tolga etek10 base trous sash arm should leg'],'f':['gomlek gogus basort etek11 base trous sash','gomlek avyelek avbork etek12 base trous bilek sadak'],'n':['gomlek delibork parspost kanat etek13 base trous sash bilek','gomlek cepken efefes silahlik capraz etek14 base trous','gomlek sikke etek15 base trous sash','cubbe gomlek kulah aksakal yildiz etek16 base trous sash','dolama apolet sarik etek17 base trous sash scab'],'c':['ten deri kukulete zincir bilek etek18 base trous','ten deri onluk alinbag etek19 base trous bilek','govde kemer base trous bilek'],'g':['gomlek cepken penez silahlik etek20 base trous scab','gomlek cubbe hotoz gerdan etek21 base trous sash']}.get(HR); ALLP=set(' '.join(LK2).split()) if LK2 else None
-SKIN,MAIL,SILK,LEATHER,STEEL,GOLD,WOOL,FUR,PARS=range(9); MN=['skin','mail','silk','leather','steel','gold','wool','fur','pars']
+HR=os.environ.get('HERO_BODY',''); HB={'n':'m','c':'b','g':'f','p':'m','t':'m'}.get(HR,HR); SX=('_'+HR if HR else '')+('_lo' if os.environ.get('HERO_LO') else '')
+LK2={'t':['ceket15 fiseklik dolak kabalak trous base ciplakel','kamust kampan dizlik yelek palaska kask base eldiven','kamust kampan dizlik yelek2 palaska bere base eldiven','dalust dalbas tup base eldiven','tulum gkusak canyelek pilkask maske base eldiven'],'p':['gomlek cubbe horasan etek24 base trous sash samur scab','mail cubbe dilimli etek22 etek23 serit murkemer base trous scab','gomlek cubbe kallavi samur salkim etek22 etek23 murkemer base trous','gomlek cubbe selimi kupe samur etek24 murkemer base trous scab','gomlek cubbe mucevveze kakum salkim etek25 etek23 murkemer base trous','mail plate cenksarik etek24 arm should leg murkemer base trous'],'m':['gomlek cepken base trous sash fes scab','cubbe gomlek etek4 base trous sash kavuk','dolama etek5 base trous sash barata scab','gomlek etek6 base trous sash takke sadak arm','mail kapson etek7 base trous sash capraz bilek','gomlek cubbe etek8 base trous sash sarik celenk'],'b':['ten deri post bilek etek9 base trous','mail plate bigbel tolga etek10 base trous sash arm should leg'],'f':['gomlek gogus basort etek11 base trous sash','gomlek avyelek avbork etek12 base trous bilek sadak'],'n':['gomlek delibork parspost kanat etek13 base trous sash bilek','gomlek cepken efefes silahlik capraz etek14 base trous','gomlek sikke etek15 base trous sash','cubbe gomlek kulah aksakal yildiz etek16 base trous sash','dolama apolet sarik etek17 base trous sash scab'],'c':['ten deri kukulete zincir bilek etek18 base trous','ten deri onluk alinbag etek19 base trous bilek','govde kemer base trous bilek'],'g':['gomlek cepken penez silahlik etek20 base trous scab','gomlek cubbe hotoz gerdan etek21 base trous sash']}.get(HR); ALLP=set(' '.join(LK2).split()) if LK2 else None
+SKIN,MAIL,SILK,LEATHER,STEEL,GOLD,WOOL,FUR,PARS,KAMO=range(10); MN=['skin','mail','silk','leather','steel','gold','wool','fur','pars','kamo']
 # ---- gövde + biçim hedefleri
 V=[];F={};cur=None
 for l in open(M+'base.obj'):
@@ -40,11 +40,13 @@ def simp(b):
     if n.startswith('toe'): return 'toe'+s
     if n=='wrist' or n.startswith(('finger','metacarpal')): return 'hand'+s
     return 'head'
-BN=['hips','spineA','spineB','chest','neck','head']+[b+s for s in('.L','.R') for b in('clav','uarm','farm','hand','thigh','shin','foot','toe')]+[f'sk{c}_{j}' for c in range(12) for j in range(4)]; BI={b:i for i,b in enumerate(BN)}
+BN=['hips','spineA','spineB','chest','neck','head']+[b+s for s in('.L','.R') for b in('clav','uarm','farm','hand','thigh','shin','foot','toe')]+[f'sk{c}_{j}' for c in range(12) for j in range(4)]+[f'p{f}{j}{s}' for s in('.L','.R') for f in(1,2,3,4,5) for j in(1,2,3)]; BI={b:i for i,b in enumerate(BN)}
 par={'hips':None,'spineA':'hips','spineB':'spineA','chest':'spineB','neck':'chest','head':'neck'}
 for s in('.L','.R'): par|={'clav'+s:'chest','uarm'+s:'clav'+s,'farm'+s:'uarm'+s,'hand'+s:'farm'+s,'thigh'+s:'hips','shin'+s:'thigh'+s,'foot'+s:'shin'+s,'toe'+s:'foot'+s}
 for c in range(12):
     for j in range(4): par[f'sk{c}_{j}']='hips' if j==0 else f'sk{c}_{j-1}'
+for s in('.L','.R'):
+    for f in(1,2,3,4,5): par|={f'p{f}{j}{s}':(f'p{f}{j-1}{s}' if j>1 else 'hand'+s) for j in(1,2,3)}
 W=np.zeros((len(V),len(BN)))
 for b,l in wt.items():
     c=BI[simp(b)]
@@ -56,26 +58,54 @@ tl={'hips':hd['spineA'],'spineA':hd['spineB'],'spineB':hd['chest'],'chest':hd['n
 for s in('.L','.R'): tl|={'clav'+s:hd['uarm'+s],'uarm'+s:hd['farm'+s],'farm'+s:hd['hand'+s],'hand'+s:H('finger3-1'+s),'thigh'+s:hd['shin'+s],'shin'+s:hd['foot'+s],'foot'+s:hd['toe'+s],'toe'+s:hd['toe'+s]+[0,-.07,0]}
 # ---- yumruk: sağ el kabzayı kavrar
 def Rax(ax,a): return np.array(Matrix.Rotation(a,3,Vector(ax)))
-GR={}
-for s in('.L','.R'):
+GR={}; OP={}; PL={}; PW=[]   # OP: parmağın yumruktan açık ele dönüşü, PL: el çerçevesi (parmak yönü, avuç), PW: parmak ağırlıkları
+for s in('.R','.L'):
     w0=hd['hand'+s]; a=H('finger3-1'+s)-w0; a/=np.linalg.norm(a); c=H('finger5-1'+s)-H('finger2-1'+s); c/=np.linalg.norm(c); p=np.cross(a,c); p/=np.linalg.norm(p); 
     if (Tl('finger1-3'+s)-w0)@p<0: p=-p
     ang={2:(58,82,42),3:(62,84,44),4:(66,84,44),5:(70,82,42)} if s=='.R' else {2:(38,48,26),3:(44,54,30),4:(50,58,32),5:(54,58,32)}
+    PL[s]=(a,p); ac={1:(4,8,8),2:(5,9,6),3:(6,10,7),4:(7,11,7),5:(8,12,8)}
     X={}  # kemik → (R,t) genel dönüşüm
-    for f in(1,2,3,4,5):
-        R=np.eye(3);t=np.zeros(3)
+    for f in(2,3,4,5,1):
+        R=np.eye(3);t=np.zeros(3);Ro=np.eye(3)
+        if f==1:   # kabza ekseni parmaklardan bulunur; başparmak kabzanın çevresinden dolanıp orta ve işaret parmağının üstüne kapanır
+            R_,t_=X['finger3-1'+s]; mid=R_@((H('finger3-1'+s)+Tl('finger3-1'+s))/2)+t_; o=mid*.5+(w0+a*.055+p*.012)*.5+p*.012; up=-c-a*.10; up/=np.linalg.norm(up); ed=a-up*(a@up); ed/=np.linalg.norm(ed); G_={'o':o,'up':up,'ed':ed}; GR=G_ if s=='.R' else GR; GRL=G_ if s=='.L' else None
+            pn=p-up*(p@up)-ed*(p@ed); pn/=np.linalg.norm(pn); J0=H('finger1-1'+s); ln=[np.linalg.norm(Tl(f'finger1-{j}{s}')-H(f'finger1-{j}{s}')) *(.90,.84,.80)[j-1] for j in(1,2,3)]; kat=-.008 if s=='.R' else -.002; r0=max(.030,np.hypot((J0-o)@ed,(J0-o)@pn)); fi=math.atan2((J0-o)@ed,(J0-o)@pn); h0=(J0-o)@up; HD=[]; Q_=J0
+            for j,(rr,hh) in enumerate(((.044+kat,.030),(.040+kat,.024),(.030+kat,.017))):   # silindir üstünde ilerle: (yarıçap, yükseklik)
+                best=None
+                for q in np.linspace(-.2,2.4,261):
+                    c_=o+pn*rr*math.cos(fi+q)+ed*rr*math.sin(fi+q)+up*(h0+(hh-h0)*min(1,(j+1)/2.2)); e_=abs(np.linalg.norm(c_-Q_)-ln[j])-.0004*q
+                    if best is None or e_<best[0]: best=(e_,q,c_)
+                d_=best[2]-Q_; d_/=np.linalg.norm(d_); HD.append(d_); Q_=Q_+d_*ln[j]; fi=math.atan2((Q_-o)@ed,(Q_-o)@pn)
         for j in(1,2,3):
             b=f'finger{f}-{j}{s}'; h=H(b); d=Tl(b)-h; d/=np.linalg.norm(d)
             if f==1: ax=np.cross(d,p*.75+c*.65); an=(22,34,40)[j-1] if s=='.R' else (12,18,20)[j-1]
             else: ax=np.cross(d,p); an=ang[f][j-1]
-            ax/=np.linalg.norm(ax); r=Rax(ax,math.radians(an)); R2=R@r; t=(R@h+t)-R2@h; R=R2; X[b]=(R,t)
+            ax/=np.linalg.norm(ax); r=Rax(ax,math.radians(an)); R2=R@r
+            if f==1: k_=np.array(Vector(R@d).rotation_difference(Vector(HD[j-1])).to_matrix()); R2=k_@R; sk_=(.90,.84,.80)[j-1]
+            else: sk_=1.
+            bas=(R@h+t) if j==1 or f>1 else uc; t=bas-R2@h*1.; R=R2; uc=bas+sk_*(R@(Tl(b)-h)); X[b]=(R*sk_,bas-sk_*(R@h)); Ro=Ro@Rax(ax,math.radians(ac[f][j-1])); q_=f'p{f}{j}{s}'; OP[q_]=Ro@R.T; hd[q_]=bas; tl[q_]=uc
     acc=np.zeros_like(V);ws=np.zeros(len(V))
     for b,(R,t) in X.items():
         for i,w in wt.get(b,[]): acc[i]+=w*(R@V[i]+t); ws[i]+=w
+    for b in X:
+        for i,w in wt.get(b,[]):
+            if w>.01: PW.append((s,int(i),'p'+b[6]+b[8]+s,float(w)))
     m=ws>0; ws=np.minimum(ws,1); V2=V.copy(); V2[m]=acc[m]+(1-ws[m])[:,None]*V[m]; 
-    if s=='.R':
-        R,t=X['finger3-1.R']; mid=R@((H('finger3-1.R')+Tl('finger3-1.R'))/2)+t; o=mid*.5+(w0+a*.055+p*.012)*.5+p*.012; up=-c-a*.10; up/=np.linalg.norm(up); ed=a-up*(a@up); ed/=np.linalg.norm(ed); GR={'o':o,'up':up,'ed':ed}
     V=V2
+from scipy.spatial import cKDTree as _KD
+PWI={}
+for s,i,q_,w in PW: PWI.setdefault((s,i),[]).append((BI[q_],w))
+def parmak(P,Wm):   # el köşelerini parmak kemiklerine dağıtır: en yakın gövde köşesinin parmak ağırlıkları
+    for s in('.L','.R'):
+        k=np.where(Wm[:,BI['hand'+s]]>.02)[0]
+        if not len(k): continue
+        al=[i for i in range(len(V)) if W0_[i,BI['hand'+s]]>.5]; d,n=_KD(V[al]).query(P[k])
+        for i,dd,m in zip(k,d,n):
+            L_=PWI.get((s,al[m])) if dd<.02 else None
+            if L_:
+                h=Wm[i,BI['hand'+s]]
+                for c,w in L_: Wm[i,c]+=h*w; Wm[i,BI['hand'+s]]-=h*w
+    return np.maximum(Wm,0)
 # ---- yardımcılar: ağ biriktirici
 class Msh:
     def __init__(s,name): s.n=name; s.v=[];s.f=[];s.uv=[];s.c=[];s.w=[];s.m=[]
@@ -123,7 +153,7 @@ def plate(M_,fn,nu,nv,th,mat,w,uvs=(5,5),bev=.3,col=(1,1,1),dome=0.,mask=None,ri
         a,b=rim
         for r in((0,1,0,b),(0,1,1-b,1)): surf(*r,nu,1,th*1.6,0,GOLD,.6)
         for r in((0,a,0,1),(1-a,1,0,1)): surf(*r,1,nv,th*1.6,0,GOLD,.6)
-LO0=LO=bool(os.environ.get('HERO_LO')); BASLIK={'bork','kurk','sarik','fes','kavuk','barata','takke','celenk','tolga','basort','avbork','delibork','efefes','sikke','kulah','yildiz','alinbag','penez','hotoz','horasan','dilimli','kallavi','selimi','kupe','mucevveze','cenksarik','gerdan','murkemer','kemer','gomlek'}   # telefonda da tam çözünürlükte kalan parçalar
+LO0=LO=bool(os.environ.get('HERO_LO')); BASLIK={'bork','kurk','sarik','fes','kavuk','barata','takke','celenk','tolga','basort','avbork','delibork','efefes','sikke','kulah','yildiz','alinbag','penez','hotoz','horasan','dilimli','kallavi','selimi','kupe','mucevveze','cenksarik','gerdan','murkemer','kemer','gomlek','kask','bere','kabalak','dalbas','pilkask'}   # telefonda da tam çözünürlükte kalan parçalar
 def lathe(M_,prof,o,ax,mat,w,seg=24,uvs=5,col=(1,1,1),sx=1.,sy=1.,flute=None,ref=(0,1,0)):
     if len(prof)==3 and prof[0][0]<.001 and prof[2][0]<.001 and prof[1][0]>.004:   # inci/boncuk: gerçek yuvarlak
         (_,a0),(r0,a1),(_,a2)=prof; prof=[(max(.0002,r0*math.sin(q)),a1-(a1-a0)*math.cos(q) if q<pi/2 else a1-(a2-a1)*math.cos(q)) for q in np.linspace(0,pi,7)]; seg=max(seg,10)
@@ -510,6 +540,7 @@ if HB:
     W=W0_; exec(open('tools/hero_parts2.py').read()); exec(open('tools/hero_skirts2.py').read())
     if HR in('n','c','g'): W=W0_; exec(open('tools/hero_parts3.py').read()); exec(open('tools/hero_skirts3.py').read())
     if HR=='p': W=W0_; exec(open('tools/hero_parts4.py').read()); exec(open('tools/hero_skirts4.py').read())
+    if HR=='t': W=W0_; exec(open('tools/hero_parts5.py').read())
     for k_ in list(PARTS):
         if k_.split('_')[1] not in ALLP: del PARTS[k_]
 # ================= Blender nesneleri
@@ -531,7 +562,7 @@ for M_ in PARTS.values():
         if len(e.link_faces)==2 and e.calc_face_angle(0)>D2(62): e.smooth=False
     bm.to_mesh(me); bm.free()
     for b in BN: o.vertex_groups.new(name=b)
-    Wm=np.array(M_.w); Wm[Wm<.02]=0
+    Wm=np.array(M_.w); Wm=parmak(np.array(M_.v),Wm); Wm[Wm<.02]=0
     for i in range(len(Wm)):
         q=np.argsort(-Wm[i])[:4]; s_=Wm[i][q].sum()
         for c in q:
@@ -546,6 +577,6 @@ for o in OB:
     for q in bpy.context.selected_objects: q.select_set(False)
     o.select_set(True); bpy.context.view_layer.objects.active=o; me=o.data; at=me.color_attributes.new('ao','FLOAT_COLOR','POINT'); me.color_attributes.active_color=at; bpy.ops.object.bake(type='AO',target='VERTEX_COLORS'); n=len(me.vertices); a=np.empty(n*4,np.float32); me.color_attributes['ao'].data.foreach_get('color',a); c=np.empty(n*4,np.float32); me.color_attributes['Color'].data.foreach_get('color',c); c=c.reshape(-1,4); c[:,3]=np.clip(a.reshape(-1,4)[:,0]**.8,.06,1); c[:,:3]=np.clip(c[:,:3]/1.6,0,1); me.color_attributes['Color'].data.foreach_set('color',c.ravel()); me.color_attributes.remove(me.color_attributes['ao']); me.color_attributes.active_color=me.color_attributes['Color']
 yup=lambda p:[float(p[0]),float(p[2]),float(-p[1])]
-json.dump({'lip':float(lipz-zE),'grip':{k_:yup(v) for k_,v in GR.items()},'eye':yup((eyeL+eyeR)/2),'joints':{b:yup(hd[b]) for b in BN},'tails':{b:yup(tl[b]) for b in BN}},open('work/hero%s_meta.json'%(SX),'w'))
-import pickle; pickle.dump({'hd':hd,'tl':tl,'par':par,'BN':BN,'GR':GR},open('work/hero%s.pkl'%(SX),'wb'))
+json.dump({'lip':float(lipz-zE),'grip':{k_:yup(v) for k_,v in GR.items()},'gripL':{k_:yup(v) for k_,v in GRL.items()},'eye':yup((eyeL+eyeR)/2),'joints':{b:yup(hd[b]) for b in BN},'tails':{b:yup(tl[b]) for b in BN}},open('work/hero%s_meta.json'%(SX),'w'))
+import pickle; pickle.dump({'hd':hd,'tl':tl,'par':par,'BN':BN,'GR':GR,'GRL':GRL,'OP':OP,'PL':PL},open('work/hero%s.pkl'%(SX),'wb'))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('work/hero%s.blend'%(SX)))

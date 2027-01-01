@@ -2,7 +2,7 @@
 from kit import *
 from scipy.spatial import ConvexHull
 from shapely.geometry import Point
-IC,BA,KO,TU,KI,BZ=18,19,20,21,22,23
+IC,BA,KO,TU,KI,BZ,CE,AS,KF,BE,CU,MZ,VI,SV=range(18,32)
 def vring(A,cx,cy,prof,mat,n=40,uvs=.4,tint=.7,bump=0.,sc=1.): # dışa bakan dönel yüzey (hafif bozuk)
     grid(A,[[(cx+sin(j/n*2*pi)*(r+bump*fbm(sin(j/n*2*pi)*2+cx,cos(j/n*2*pi)*2,z)),cy+cos(j/n*2*pi)*(r+bump*fbm(sin(j/n*2*pi)*2+cx,cos(j/n*2*pi)*2,z)),z) for j in range(n)] for r,z in prof],lambda i,j:(j/n*2*pi*max(p[0] for p in prof)*uvs,sum(math.dist(prof[k],prof[k+1]) for k in range(i))*uvs),mat,[[(tint,0,.15,1)]*n]*len(prof),closeu=True,flip=True)
 def arc(z0,z1,r0,r1,n=6): return [(r0+(r1-r0)*q,z0+(z1-z0)*q) for q in np.linspace(0,1,n)]

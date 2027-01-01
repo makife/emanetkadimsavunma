@@ -1,0 +1,1 @@
+cd /home/claude/game; for l in "" 1; do HERO_LO=$l HERO_BODY=t python3 tools/hero.py > work/ht$l.log 2>&1 && HERO_LO=$l HERO_BODY=t python3 tools/hero_anim.py >work/hat$l.log 2>&1; echo rc=$?; done; node tools/pack_hero.mjs t 2>&1 | grep "→"; python3 tools/boyut_yaz.py

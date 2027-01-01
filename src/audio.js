@@ -3,7 +3,7 @@ const cl = (x, a, b) => x < a ? a : x > b ? b : x, db = g => 10 ** (g / 20), pic
 const HALL = new Set([4, 7, 9, 14, 17, 24, 28]); // kapalı salonlar
 const AMB = ['a_deniz', 'a_deniz', 'a_gece', 'a_orman', 'a_salon', 'a_kar', 'a_deniz', 'a_salon', 'a_col', 'a_salon', 'a_gece', 'a_col', 'a_gece', 'a_sarnic', 'a_salon', 'a_orman', 'a_deniz', 'a_ates', 'a_col', 'a_acik', 'a_col', 'a_col', 'a_acik', 'a_deniz', 'a_ates', 'a_kar', 'a_acik', 'a_ates', 'a_salon', 'a_deniz', 'a_gece'];
 // Her mekânın makamı ve temposu: h hicaz, k kürdî, r rast, y hüseynî. Aynı makamdaki mekânlar tempo, perde ve dalga sırasıyla ayrışır
-const AILE = 'h h k r r y k r h r k h k k h y k h h y h h y y r y h h r k'.split(' '), HIZ = [1, .944, 1.06, 1.03, .97, .92];
+const AILE = 'h h k r r y k r h r k h k k h y k h h y h h y y r y h h r k y h h y r k k k k r'.split(' '), HIZ = [1, .944, 1.06, 1.03, .97, .92];
 const tema = i => { const h = AILE[i] || 'h'; let n = 0; for (let j = 0; j < i; j++) if (AILE[j] === h) n++; return { h, r: HIZ[n % 6], k: n % 3 }; };
 const LOOP = 38.4, ALOOP = 12, PAD = .1;
 export class Sfx {

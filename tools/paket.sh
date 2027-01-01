@@ -1,0 +1,1 @@
+cd /home/claude/game; b=$1; for l in 1 ""; do HERO_LO=$l HERO_BODY=$b python3 tools/hero.py >work/h$b$l.log 2>&1 && HERO_LO=$l HERO_BODY=$b python3 tools/hero_anim.py >work/ha$b$l.log 2>&1; echo "$b$l rc=$?"; done; 

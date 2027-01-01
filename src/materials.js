@@ -25,10 +25,10 @@ float sunVis(vec3 w){ vec4 s=uShadowMat*vec4(w,1.); vec3 c=s.xyz/s.w; if(c.x<0.|
 const PULSE = `uniform vec4 uPulse; uniform vec3 uPulseCol; float pulseRing(vec3 w){ float r=distance(w.xz,uPulse.xy),t=uPulse.w; float R=t*17.; return exp(-pow((r-R)/(.25+.5*t),2.))*exp(-t*3.2)*step(t,3.); }`;
 
 // aynı hizadaki yüzeylerde öncelik: halı en üstte, sonra çini, mermer, taş; en altta toprak. Derinlikte kararsız kalıp kırpışmazlar
-const ONCE = { carpet: 5, tile: 4, gold: 4, marble: 3, wood: 3, ice: 3, lead: 2, stone: 2, cobble: 2, basalt: 2, brick: 2, roof: 2, relief: 2, dirt: 0, sand: 0, lawn: 0 }, once = (m, k) => { const r = ONCE[k] ?? 1; m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -r * 24; return m; };
+const ONCE = { carpet: 5, tile: 4, gold: 4, marble: 3, wood: 3, ice: 3, lead: 2, stone: 2, cobble: 2, basalt: 2, brick: 2, roof: 2, relief: 2, mozaik: 4, celik: 2, beton: 2, asfalt: 1, kamuflaj: 2, cuval: 2, vitrin: 3, siva: 1, dirt: 0, sand: 0, lawn: 0 }, once = (m, k) => { const r = ONCE[k] ?? 1; m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -r * 24; return m; };
 export function archMaterial(T, kind, env) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMap: env, side: kind === 'relief' || kind === 'tile' ? THREE.FrontSide : THREE.DoubleSide });
-  const kt = { lawn: 1.35, petal: 1.9, leaf: 1.7 }[kind] || 1, defs0 = { stone: '#define STONE\n#define ROCK', tile: '#define TILE', relief: '#define RELIEF\n#define ROCK', dirt: '#define ROCK', basalt: '#define ROCK', cobble: '#define ROCK' }[kind] || '#define PLAIN' + (kind === 'lamp' ? '\n#define LAMP' : kind === 'gold' ? '\n#define AUR' : ''); const defs = defs0 + '\n#define KTINT ' + kt.toFixed(2);
+  const kt = { lawn: 1.35, petal: 1.9, leaf: 1.7 }[kind] || 1, defs0 = { stone: '#define STONE\n#define ROCK', tile: '#define TILE', relief: '#define RELIEF\n#define ROCK', dirt: '#define ROCK', basalt: '#define ROCK', cobble: '#define ROCK' }[kind] || '#define PLAIN' + (kind === 'vitrin' ? '\n#define VITRIN' : kind === 'lamp' ? '\n#define LAMP' : kind === 'gold' ? '\n#define AUR' : ''); const defs = defs0 + '\n#define KTINT ' + kt.toFixed(2);
   m.onBeforeCompile = s => {
     use(s, ['uCube', 'uTime', 'uCore', 'uCoreCol', 'uCorePos', 'uLmScale', 'uReflect', 'uReflOn', 'uRes', 'uSunDir', 'uPulse', 'uPulseCol', 'uHero']);
     Object.assign(s.uniforms, { tA: { value: T.a }, tN: { value: T.n } });
@@ -95,7 +95,7 @@ vec3 gN; float gAO,gR,gM,gWet; vec2 gUV;`)
   if(uSnow>0.){ float sk=dot(vL.rgb,vec3(.4)); float s=uSnow*smoothstep(.42,.72,up+(vn3(vW*2.1)-.5)*.5+(nx.b-.5)*.2)*smoothstep(.05,.16,sk)*smoothstep(3.0,5.4,length(vW.xz)+vn2(vW.xz*1.7)); alb.rgb=mix(alb.rgb,vec3(.80,.85,.93),s); orm.g=mix(orm.g,.62,s); orm.b*=1.-s; nx.xy=mix(nx.xy,vec2(.5)+(nx.xy-.5)*.25,s); }
   #endif
   diffuseColor.rgb=alb.rgb; gAO=orm.r*selfSh; gR=orm.g; gM=orm.b;`)
-      .replace('#include <emissivemap_fragment>', '#ifdef AUR\n totalEmissiveRadiance+=diffuseColor.rgb*uGl*uCore*(.10+.40*pow(max(0.,dot(normal,normalize(vViewPosition))),2.));\n#endif\n#ifdef LAMP\n totalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.rgb*(1.2+7.*uCore);\n#endif\n')
+      .replace('#include <emissivemap_fragment>', '#ifdef AUR\n totalEmissiveRadiance+=diffuseColor.rgb*uGl*uCore*(.10+.40*pow(max(0.,dot(normal,normalize(vViewPosition))),2.));\n#endif\n#ifdef VITRIN\n totalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.rgb*5.5;\n#endif\n#ifdef LAMP\n totalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.rgb*(1.2+7.*uCore);\n#endif\n')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;')
       .replace('#include <normal_fragment_maps>', `vec3 tn=nx*2.-1.; tn.z=sqrt(max(.05,1.-dot(tn.xy,tn.xy))); tn.y=-tn.y; tn.xy*=mix(1.,.06,pud)*(1.+.0*gWet);
   #ifdef TILE
@@ -301,7 +301,7 @@ export function archLite(T, kind) {
   #ifndef K_LAMP
   if(uSnow>0.){ float sk=dot(vGI,vec3(.4))/uLmScale.x; float s=uSnow*smoothstep(.42,.72,n.y+(z-.5)*.5+(t.z-.5)*.2)*smoothstep(.05,.16,sk)*smoothstep(3.0,5.4,sqrt(rr)+vn2(vW.xz*1.7)); a=mix(a,vec3(.80,.85,.93),s); d*=1.-.75*s; rg=mix(rg,.62,s); mt*=1.-s; }
   #endif
-  #if (defined(K_STONE)||defined(K_TILE)||defined(K_COBBLE)||defined(K_BASALT))&&!defined(NOREFL)
+  #if (defined(K_STONE)||defined(K_TILE)||defined(K_COBBLE)||defined(K_BASALT)||defined(K_ASFALT)||defined(K_BETON)||defined(K_CELIK))&&!defined(NOREFL)
   if(uWet>.5&&vW.y<.2&&n.y>.7&&rr<182.){ float q=vn2(vW.xz*.55+4.)*.62+vn2(vW.xz*1.3)*.3+.04,nr=smoothstep(74.,20.,rr); pud=smoothstep(.50,.585,q+.16*nr-.10*(t.z-.5)); wet=max(wet,max(pud,.75*smoothstep(.36,.58,q+.22*nr))); }
   #endif
 
@@ -341,6 +341,9 @@ export function archLite(T, kind) {
   #ifdef K_LAMP
   c+=a*a*(1.2+7.*uCore);
   #endif
+  #ifdef K_VITRIN
+  c+=a*a*5.5;
+  #endif
   { vec3 b=vW-uFeet; c*=1.-.55*exp(-dot(b.xz,b.xz)*7.)*step(abs(b.y),.35); }
   gl_FragColor=vec4(clamp(c,0.,26.),1.); }` }), kind);
 }
@@ -353,9 +356,9 @@ export function terrainLite(T) {
   float nl=max(0.,dot(N,uSunDir)); vec3 c=a*.3183*(uSunCol*nl*(nl>0.?sh4(vS):0.)+uAmb.y*mix(vec3(.42,.36,.32),vec3(.62,.78,1.05),N.y*.5+.5)+uPulseCol*pulseRing(vW)*3.); gl_FragColor=vec4(c,1.); }` });
 }
 
-export function flagMaterial(tex) { // sancak: rüzgârda dalgalanan kumaş, emanet zayıfladıkça kenarından yanar
+export function flagMaterial(tex, yanmaz = false, sakin = 0) { // yanmaz: Türk bayrağı hiçbir durumda yanmaz, yıpranmaz; // sancak: rüzgârda dalgalanan kumaş, emanet zayıfladıkça kenarından yanar
   const m = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .7, envMapIntensity: 1.4 });
-  m.onBeforeCompile = s => { use(s, ['uTime', 'uCore']); const W = `vec3 wv(vec2 u){ float k=pow(u.x,.8); float a=sin(u.x*7.-uTime*4.6+u.y*1.3)*.17*k+sin(u.x*13.-uTime*7.3+u.y*3.)*.06*k; return vec3(u.x*2.9*(1.-.05*k),(u.y-1.)*1.95-.22*u.x*u.x+sin(u.x*5.-uTime*4.)*.05*k,a*1.5); }`;
+  m.onBeforeCompile = s => { use(s, ['uTime', 'uCore']); const W = `vec3 wv(vec2 u){ float k=pow(u.x,.8)*${sakin ? '.16' : '1.'}; float a=sin(u.x*7.-uTime*4.6+u.y*1.3)*.17*k+sin(u.x*13.-uTime*7.3+u.y*3.)*.06*k; return vec3(u.x*2.9*(1.-.05*k),(u.y-1.)*1.95-.22*u.x*u.x+sin(u.x*5.-uTime*4.)*.05*k,a*1.5); }`;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; varying vec2 vF; ' + W).replace('#include <beginnormal_vertex>', 'vec3 p0=wv(uv),px=wv(uv+vec2(.01,0.)),py=wv(uv+vec2(0.,.01)); vec3 objectNormal=normalize(cross(px-p0,py-p0)); vF=uv;').replace('#include <begin_vertex>', 'vec3 transformed=p0;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime,uCore; varying vec2 vF; ${NOISE}`).replace('#include <map_fragment>', `#include <map_fragment>\n float bn=vn2(vF*vec2(9.,6.))*.6+vn2(vF*vec2(24.,16.))*.3; float bk=(1.-vF.x)*.9+bn*.5-(1.-clamp(uCore,0.,1.))*1.15; if(bk<.0) discard; diffuseColor.rgb*=smoothstep(.0,.16,bk);`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(.16,.13,.12)+vec3(1.,.32,.05)*smoothstep(.09,.0,bk)*step(uCore,.85)*5.;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime,uCore; varying vec2 vF; ${NOISE}`).replace('#include <map_fragment>', `#include <map_fragment>\n float bn=vn2(vF*vec2(9.,6.))*.6+vn2(vF*vec2(24.,16.))*.3; float bk=(1.-vF.x)*.9+bn*.5-(1.-clamp(uCore,0.,1.))*1.15; ${yanmaz ? 'bk=1.;' : ''} if(bk<.0) discard; diffuseColor.rgb*=smoothstep(.0,.16,bk);`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(.16,.13,.12)+vec3(1.,.32,.05)*smoothstep(.09,.0,bk)*step(uCore,.85)*5.;');
   }; return m; }

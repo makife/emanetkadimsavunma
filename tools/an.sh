@@ -1,0 +1,1 @@
+cd /home/claude/game; for b in "${@:-}"; do (HERO_LO=1 HERO_BODY=$b python3 tools/hero_anim.py >work/ha${b}1.log 2>&1 || echo "HATA $b lo") & (HERO_LO= HERO_BODY=$b python3 tools/hero_anim.py >work/ha${b}.log 2>&1 || echo "HATA $b"); wait; node tools/pack_hero.mjs $b >/dev/null 2>&1; done; ls -la assets/hero${1:+_$1}.json | awk '{print $5,$9}'

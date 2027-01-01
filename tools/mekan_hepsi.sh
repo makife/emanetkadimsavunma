@@ -1,3 +1,3 @@
 # mekân üret + paketle: bash tools/mekan_hepsi.sh 26 21 ...
-cd /home/claude/game; for n in "$@"; do t=$SECONDS; case $n in 2|3|4|5|6) python3 tools/env$n.py;; 1[0-6]|[789]) python3 tools/envs.py $n;; 1[7-9]|2[0-6]) python3 tools/envs2.py $n;; 27|28|29|30) python3 tools/envs3.py $n;; 31) python3 tools/envs4.py $n;; esac >work/e$n.log 2>&1 || { echo "HATA $n"; tail -3 work/e$n.log; continue; }
+cd /home/claude/game; for n in "$@"; do t=$SECONDS; case $n in 2|3|4|5|6) python3 tools/env$n.py;; 1[0-6]|[789]) python3 tools/envs.py $n;; 1[7-9]|2[0-6]) python3 tools/envs2.py $n;; 27|28|29|30) python3 tools/envs3.py $n;; 31) python3 tools/envs4.py $n;; 3[2-6]) python3 tools/envs5.py $n;; 37|38|39|4[01]) python3 tools/envs6.py $n;; esac >work/e$n.log 2>&1 || { echo "HATA $n"; tail -3 work/e$n.log; continue; }
  node tools/pack_env.mjs env$n | cut -c1-90; node tools/lod.mjs env$n; echo "$n: $((SECONDS-t)) sn"; done; echo TAMAM

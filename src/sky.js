@@ -32,7 +32,17 @@ export const SKIES = [
   { sun: new THREE.Vector3(0.80, 0.24, 0.46).normalize(), col: new THREE.Vector3(1.0, 0.52, 0.28).multiplyScalar(8), exp: 1.30, mode: 1 },      // 27 otağ
   { sun: new THREE.Vector3(0.44, 0.82, 0.34).normalize(), col: new THREE.Vector3(1.0, 0.86, 0.62).multiplyScalar(11), exp: 1.75, mode: 3 },     // 28 haritahane
   { sun: new THREE.Vector3(0.60, 0.46, 0.58).normalize(), col: new THREE.Vector3(0.52, 0.68, 1.0).multiplyScalar(2.9), exp: 2.45, mode: 2 },   // 29 haliç
-  { sun: new THREE.Vector3(-0.66, 0.50, -0.44).normalize(), col: new THREE.Vector3(0.50, 0.70, 1.0).multiplyScalar(3.2), exp: 2.45, mode: 2 }];   // 30 mezarlık   // 29 haliç  // 5 çarşı: kubbe pencerelerinden süzülen ışık
+  { sun: new THREE.Vector3(-0.66, 0.50, -0.44).normalize(), col: new THREE.Vector3(0.50, 0.70, 1.0).multiplyScalar(3.2), exp: 2.45, mode: 2 },   // 30 mezarlık
+  { sun: new THREE.Vector3(-0.66, 0.46, 0.60).normalize(), col: new THREE.Vector3(1.0, 0.78, 0.50).multiplyScalar(8), exp: 1.05, mode: 3 },
+  { sun: new THREE.Vector3(0.30, 0.88, 0.34).normalize(), col: new THREE.Vector3(1.0, 0.86, 0.64).multiplyScalar(11), exp: 1.75, mode: 3 },
+  { sun: new THREE.Vector3(-0.46, 0.80, 0.40).normalize(), col: new THREE.Vector3(1.0, 0.82, 0.56).multiplyScalar(11), exp: 1.8, mode: 3 },
+  { sun: new THREE.Vector3(0.80, 0.26, 0.52).normalize(), col: new THREE.Vector3(1.0, 0.60, 0.36).multiplyScalar(8), exp: 1.25, mode: 0 },
+  { sun: new THREE.Vector3(0.56, 0.62, 0.54).normalize(), col: new THREE.Vector3(1.0, 0.88, 0.68).multiplyScalar(8.2), exp: 0.95, mode: 3 },
+  { sun: new THREE.Vector3(-0.76, 0.22, 0.58).normalize(), col: new THREE.Vector3(1.0, 0.50, 0.26).multiplyScalar(7.6), exp: 1.35, mode: 1 },
+  { sun: new THREE.Vector3(-0.58, 0.44, 0.58).normalize(), col: new THREE.Vector3(1.0, 0.82, 0.70).multiplyScalar(4.2), exp: 1.45, mode: 4 },
+  { sun: new THREE.Vector3(-0.52, 0.56, 0.64).normalize(), col: new THREE.Vector3(1.0, 0.90, 0.74).multiplyScalar(8.4), exp: 0.9, mode: 3 },
+  { sun: new THREE.Vector3(0.42, 0.50, 0.76).normalize(), col: new THREE.Vector3(1.0, 0.86, 0.66).multiplyScalar(9), exp: 1.35, mode: 3 },
+  { sun: new THREE.Vector3(0.52, 0.58, 0.62).normalize(), col: new THREE.Vector3(0.52, 0.68, 1.0).multiplyScalar(2.6), exp: 2.3, mode: 2 }];   // 31 divriği, medrese, semahane, ishak paşa, safranbolu, çanakkale, hudut, gemi, hangar, 40 istiklal   // 30 mezarlık   // 29 haliç  // 5 çarşı: kubbe pencerelerinden süzülen ışık
 export const FSQ = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 const NOISE_HQ = `
 float hash12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
