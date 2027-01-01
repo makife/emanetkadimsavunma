@@ -7,7 +7,7 @@ def pave(A,rs,mats=(S,),skip=0.,w=(1.0,1.45),jit=.007,d=0.,dirt=.25):
     for k,(ra,rb) in enumerate(zip(rs,rs[1:])):
         rm=(ra+rb)/2; n=round(2*pi*rm/rnd.uniform(*w)); o=rnd.random(); m=mats[k%len(mats)]
         for i in range(n):
-            if rnd.random()>=skip: slab(A,(i+o)/n*2*pi,(i+1+o)/n*2*pi,ra,rb,d+rnd.gauss(0,jit),m,dirt=dirt)
+            if rnd.random()>=skip: slab(A,(i+o)/n*2*pi,(i+1+o)/n*2*pi,ra,rb,d+rnd.gauss(0,jit)*(0 if m==20 else 1),m,(lambda u,v:(u*.5,v*.5)) if m==20 else None,**({'bev':.004} if m==20 else {}),dirt=dirt)
 def ngon(A,r0,z0,z1,mat,n=8,rin=.05,bev=.03,uv=None,ph=.5):
     for i in range(n): a0,a1=(i-ph)/n*2*pi,(i+1-ph)/n*2*pi; q=lambda r,a:(r*sin(a),r*cos(a)); prism(A,Polygon([q(rin,a0),q(r0,a0),q(r0,a1),q(rin,a1)]),lambda u,v,d:(u,v,d),z1,z0,bev,mat,uv)
 def at_(a,cx=0,cy=0):

@@ -225,7 +225,7 @@ def mkobj(acc,name,mats):
 def mat(name,col):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(*col,1); b.inputs['Roughness'].default_value=.9; b.inputs['Specular IOR Level'].default_value=.1; return m
 def mean(n):
-    import cv2; im=cv2.imread(f'assets/{n}_a.jpg')[...,::-1]/255.; return tuple((im**2.2).mean((0,1)))
+    import cv2; im=cv2.imread(f'work/doku/{n}_A.png')[::8,::8,::-1][...,-3:]/255.; return tuple((im**2.2).mean((0,1)))
 mats=[mat('stone',mean('stone')),mat('tile',mean('tile')),mat('relief',mean('relief'))]
 def purge(o):
     # gömülü/görünmez yüzleri at, normalleri dışa çevir

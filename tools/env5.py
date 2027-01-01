@@ -152,5 +152,7 @@ for a,r in((1.18,9.4),(-1.18,9.4),(2.74,9.6),(-2.74,9.6)):
     x,y=fl(a,r); 
     for dx,dy,s in((0,0,1.),(.55,.2,.75),(.1,.6,.6)): pot(A,x+dx,y+dy,0,s*1.25,TI if s>.7 else GO)
 def th(x,y): r=math.hypot(x,y); s=min(1,max(0,(r-24)/60)); return -.1+s*(3*fbm(x*.02,y*.02,3))-s
+import zengin
+zengin.ENR['env5'](A,So,FI,LMP,[])
 json.dump([[x,z,-y,s] for x,y,z,s in FI][:24],open('work/env5_fires.json','w'))
 finish(A,'env5',th,(-.50,.78,.36),(11,9.0,6.2),5,LMP,spp=160,rad=(15.0,900,160,80),grass=(0,1),soft=So,target=(0,0,3))

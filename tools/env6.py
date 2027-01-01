@@ -120,5 +120,7 @@ def th(x,y):
     r=math.hypot(x,y); s=min(1,max(0,(r-20)/50)); m=min(1,max(0,(r-120)/330)); rid=lambda f,z:1-abs(fbm(x*f+3,y*f+7,z,5))*2.2; return -.08-.05*min(1,max(0,(r-16)/3))+s*(4*fbm(x*.02,y*.02,3)+.6*fbm(x*.09,y*.09,3)-1)+m*m*(3-2*m)*(max(0,rid(.0045,11)-.05)**1.4*210+8*rid(.02,6))
 for i in range(34):
     a=rnd.uniform(-pi,pi); r=rnd.uniform(17.5,42); x,y=fl(a,r); pine(x,y,th(x,y),rnd.uniform(6,11))
+import zengin
+zengin.ENR['env6'](A,So,FI,LMP,[])
 json.dump([[x,z,-y,s] for x,y,z,s in FI][:24],open('work/env6_fires.json','w'))
 finish(A,'env6',th,(.72,.34,-.42),(2.6,1.87,1.46),4,LMP,rad=(16.0,900,220,120),grass=(0,1),soft=So,target=(0,0,5))

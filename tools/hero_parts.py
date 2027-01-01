@@ -77,12 +77,12 @@ def kav(u,v): t=u*2*pi; a=v*pi/2; return ell(t,(1.0*math.cos(a)**.55)*(1+.015*ma
 grid(HEAD,[[kav(j/64,min(.985,i/12)) for j in range(64)] for i in range(13)],lambda i,j:(j*.05,i*.1),WOOL,(.62,.07,.055),one('head'),closeu=True)
 nw_=9; wt_=.0215   # sarımlar: birbirini kesen eğimli burma halkalar
 for k_ in range(nw_):
-    q=k_/(nw_-1); R_=1.10+.27*math.sin(pi*(.16+.72*q)); zc=.016+.122*q; tl_=(.030 if k_%2 else -.026)*(1-.3*q); n=36 if LO else 72
+    q=k_/(nw_-1); R_=1.10+.27*math.sin(pi*(.16+.72*q)); zc=.016+.122*q; tl_=(.030 if k_%2 else -.026)*(1-.3*q); n=80 if LO0 else 112
     pts=lambda t:ell(t,R_,zc+tl_*math.cos(t+k_*.9)+.006*math.sin(t*3+k_))
-    P=[]; m=7 if LO else 10
+    P=[]; m=14 if LO0 else 20
     for i in range(m):
         a=i/m*2*pi; row=[]
-        for j in range(n): t=j/n*2*pi; f=1+.13*math.sin(t*11+k_*2+a*2)*.6+.10*math.sin(a*5+t*4); row.append(ell(t,R_,zc+tl_*math.cos(t+k_*.9)+wt_*1.12*f*math.sin(a),wt_*1.05*f*math.cos(a)))
+        for j in range(n): t=j/n*2*pi; f=1+.13*math.sin(t*11+k_*2+a*2)*.6+.06*math.sin(a*5+t*4)+.055*abs(math.sin(a*4.5+t*2.5+k_+.6*math.sin(t*5)))**.6; row.append(ell(t,R_,zc+tl_*math.cos(t+k_*.9)+wt_*1.12*f*math.sin(a),wt_*1.05*f*math.cos(a)))
         P.append(row)
     grid(HEAD,P,lambda i,j:(j/n*4,i*.05),WOOL,lambda i,j:tuple(np.array([1.52,1.50,1.42])*(.80+.2*math.cos(i/m*2*pi))),one('head'),closeu=True,closev=True)
 so2=ell(0,1.30,.082,.020); lathe(HEAD,[(.030,-.010),(.032,.002),(.027,.006),(.022,.004),(.016,.012),(.0002,.016)],so2,(0,-1,.15),GOLD,one('head'),24,flute=lambda q,a:.08*math.cos(a*8)*(q>.2)); lathe(HEAD,[(.0125,.008),(.011,.018),(.0002,.022)],so2,(0,-1,.15),SKIN,one('head'),12,col=(.42,.012,.02))

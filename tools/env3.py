@@ -85,5 +85,6 @@ for i in range(74):  # sivri kazıklı çit
     r=17.3+.12*rnd.gauss(0,1); x,y=r*sin(ph),r*cos(ph); h=rnd.uniform(2.0,2.5); lathe(A,[(0,-.4),(.13,-.4),(.13,h),(.0,h+.36)],(x,y,0),WO,7,tint=rnd.random()*.7)
 def th(x,y):
     r=math.hypot(x,y); rid=lambda f,z:1-abs(fbm(x*f+3,y*f+7,z,5))*2.2; s=min(1,max(0,(r-19)/30)); m=min(1,max(0,(r-150)/350)); return -.05+gz(x,y)*(r<20)-.10*min(1,max(0,(r-18)/2))+s*(2.2*fbm(x*.03,y*.03,3)+.5*fbm(x*.12,y*.12,3))-s*1.5+m*m*(3-2*m)*(max(0,rid(.0042,14)-.12)**1.5*190+8*rid(.02,6))
-json.dump([[x,z,-y,s] for x,y,z,s in FI],open('work/env3_fires.json','w'))
-finish(A,'env3',th,(-.50,.62,.60),(1.3,1.716,2.6),2,LMP,rad=(17.6,900,220,120),grass=(9000,.02),target=(0,0,6))
+import zengin; zengin.start=None; _LV=[]; So_=Acc(); zengin.ENR['env3'](A,So_,FI,LMP,_LV)
+json.dump([[x,z,-y,s] for x,y,z,s in FI][:32],open('work/env3_fires.json','w'))
+finish(A,'env3',th,(-.50,.62,.60),(1.3,1.716,2.6),2,LMP,rad=(17.6,900,220,120),grass=(9000,.02),target=(0,0,6),soft=So_)

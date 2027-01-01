@@ -125,4 +125,6 @@ def kul(x,y,z,s,mn=2):
 kul(-95,190,-4,1.7,4); kul(120,175,0,1.1,2); kul(-190,70,2,1.2,2); kul(190,-60,0,1.4,4)
 def th(x,y):
     r=math.hypot(x,y); s=min(1,max(0,(r-20)/60)); m=min(1,max(0,(r-260)/400)); return -.08+gz(x,y)*(r<18)-.05*min(1,max(0,(r-16)/3))+s*(5*fbm(x*.012,y*.012,3)+.8*fbm(x*.06,y*.06,3)-2.5)+m*m*(3-2*m)*(70*max(0,.55+fbm(x*.0035,y*.0035,3,5)))
+import zengin
+zengin.ENR['env4'](A,So,[],[],LV)
 finish(A,'env4',th,(-.62,.66,.42),(8.2,7.4,5.9),3,[(0,0,2.9,120)],rad=(16.2,900,220,110),grass=(7000,.0),soft=So,leaves=LV,target=(0,0,3))

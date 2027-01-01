@@ -3,10 +3,10 @@ AK=np.array([1.52,1.50,1.42])
 def tulbent(prof0,nw,wt,tilt,c=AK,ph=.9,fl=.13):   # profil boyunca kesişen sarımlar
     prof=lambda q:(prof0(q)[0],prof0(q)[1]+.012*(1-q))
     for k_ in range(nw):
-        q=k_/max(1,nw-1); R_,zc=prof(q); tl_=(tilt if k_%2 else -tilt*.9)*(1-.25*q); n=44 if LO else 72; m=7 if LO else 10; P=[]
+        q=k_/max(1,nw-1); R_,zc=prof(q); tl_=(tilt if k_%2 else -tilt*.9)*(1-.25*q); n=80 if LO0 else 112; m=14 if LO0 else 20; P=[]
         for i in range(m):
             a=i/m*2*pi; row=[]
-            for j in range(n): t=j/n*2*pi; f=1+fl*.6*math.sin(t*11+k_*2+a*2)+.10*math.sin(a*5+t*4); row.append(ell(t,R_,zc+tl_*math.cos(t+k_*ph)+wt*1.12*f*math.sin(a),wt*1.05*f*math.cos(a)))
+            for j in range(n): t=j/n*2*pi; f=1+fl*.6*math.sin(t*11+k_*2+a*2)+.06*math.sin(a*5+t*4)+.055*abs(math.sin(a*4.5+t*2.5+k_+.6*math.sin(t*5)))**.6; row.append(ell(t,R_,zc+tl_*math.cos(t+k_*ph)+wt*1.12*f*math.sin(a),wt*1.05*f*math.cos(a)))
             P.append(row)
         grid(HEAD,P,lambda i,j:(j/n*4,i*.05),WOOL,lambda i,j,k_=k_:tuple(np.array(c)*(.78+.22*math.cos(i/m*2*pi))*(1 if k_%2 else .96)),hw1,closeu=True,closev=True)
     B_=[]   # sarımların ardındaki dolgu

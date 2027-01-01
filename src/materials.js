@@ -25,10 +25,10 @@ float sunVis(vec3 w){ vec4 s=uShadowMat*vec4(w,1.); vec3 c=s.xyz/s.w; if(c.x<0.|
 const PULSE = `uniform vec4 uPulse; uniform vec3 uPulseCol; float pulseRing(vec3 w){ float r=distance(w.xz,uPulse.xy),t=uPulse.w; float R=t*17.; return exp(-pow((r-R)/(.25+.5*t),2.))*exp(-t*3.2)*step(t,3.); }`;
 
 // aynı hizadaki yüzeylerde öncelik: halı en üstte, sonra çini, mermer, taş; en altta toprak. Derinlikte kararsız kalıp kırpışmazlar
-const ONCE = { carpet: 5, tile: 4, gold: 4, marble: 3, wood: 3, ice: 3, lead: 2, stone: 2, relief: 2, dirt: 0, sand: 0, lawn: 0 }, once = (m, k) => { const r = ONCE[k] ?? 1; m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -r * 24; return m; };
+const ONCE = { carpet: 5, tile: 4, gold: 4, marble: 3, wood: 3, ice: 3, lead: 2, stone: 2, cobble: 2, basalt: 2, brick: 2, roof: 2, relief: 2, dirt: 0, sand: 0, lawn: 0 }, once = (m, k) => { const r = ONCE[k] ?? 1; m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -r * 24; return m; };
 export function archMaterial(T, kind, env) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMap: env, side: kind === 'relief' || kind === 'tile' ? THREE.FrontSide : THREE.DoubleSide });
-  const kt = { lawn: 1.35, petal: 1.9, leaf: 1.7 }[kind] || 1, defs0 = { stone: '#define STONE\n#define ROCK', tile: '#define TILE', relief: '#define RELIEF\n#define ROCK', dirt: '#define ROCK' }[kind] || '#define PLAIN' + (kind === 'lamp' ? '\n#define LAMP' : kind === 'gold' ? '\n#define AUR' : ''); const defs = defs0 + '\n#define KTINT ' + kt.toFixed(2);
+  const kt = { lawn: 1.35, petal: 1.9, leaf: 1.7 }[kind] || 1, defs0 = { stone: '#define STONE\n#define ROCK', tile: '#define TILE', relief: '#define RELIEF\n#define ROCK', dirt: '#define ROCK', basalt: '#define ROCK', cobble: '#define ROCK' }[kind] || '#define PLAIN' + (kind === 'lamp' ? '\n#define LAMP' : kind === 'gold' ? '\n#define AUR' : ''); const defs = defs0 + '\n#define KTINT ' + kt.toFixed(2);
   m.onBeforeCompile = s => {
     use(s, ['uCube', 'uTime', 'uCore', 'uCoreCol', 'uCorePos', 'uLmScale', 'uReflect', 'uReflOn', 'uRes', 'uSunDir', 'uPulse', 'uPulseCol', 'uHero']);
     Object.assign(s.uniforms, { tA: { value: T.a }, tN: { value: T.n } });
@@ -288,7 +288,7 @@ export function archLite(T, kind) {
   #else
   a*=mix(.80,1.16,vC.r);
   a*=mix(.86,1.12,z);
-  #if defined(K_STONE)||defined(K_RELIEF)
+  #if defined(K_STONE)||defined(K_RELIEF)||defined(K_BASALT)
   float hh=smoothstep(.15,.75,t.z); a+=a*.22*vC.g*hh; a=mix(a,a*vec3(.42,.38,.30),clamp(vC.b*.75*(1.-hh)+vC.b*.12,0.,.85)); a=mix(a,vec3(.075,.085,.032)*(.6+.9*t.z),.5*smoothstep(.62,.90,z+.18*vC.b+.08*max(n.y,0.)-.012*vW.y));
   #else
   a=mix(a,a*vec3(.45,.40,.34),vC.b*.6);
@@ -301,7 +301,7 @@ export function archLite(T, kind) {
   #ifndef K_LAMP
   if(uSnow>0.){ float sk=dot(vGI,vec3(.4))/uLmScale.x; float s=uSnow*smoothstep(.42,.72,n.y+(z-.5)*.5+(t.z-.5)*.2)*smoothstep(.05,.16,sk)*smoothstep(3.0,5.4,sqrt(rr)+vn2(vW.xz*1.7)); a=mix(a,vec3(.80,.85,.93),s); d*=1.-.75*s; rg=mix(rg,.62,s); mt*=1.-s; }
   #endif
-  #if (defined(K_STONE)||defined(K_TILE))&&!defined(NOREFL)
+  #if (defined(K_STONE)||defined(K_TILE)||defined(K_COBBLE)||defined(K_BASALT))&&!defined(NOREFL)
   if(uWet>.5&&vW.y<.2&&n.y>.7&&rr<182.){ float q=vn2(vW.xz*.55+4.)*.62+vn2(vW.xz*1.3)*.3+.04,nr=smoothstep(74.,20.,rr); pud=smoothstep(.50,.585,q+.16*nr-.10*(t.z-.5)); wet=max(wet,max(pud,.75*smoothstep(.36,.58,q+.22*nr))); }
   #endif
 

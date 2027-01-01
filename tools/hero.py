@@ -85,7 +85,9 @@ PARTS={}
 class Grp:   # etkin parçaya yazar
     def __init__(s,n): s.n=n; s.cur=n
     def add(s,*a): PARTS.setdefault(s.cur,Msh(s.cur)).add(*a)
-def part(n): BODY.cur='body_'+n; HEAD.cur='head_'+n
+def part(n):
+    global LO
+    BODY.cur='body_'+n; HEAD.cur='head_'+n; LO=LO0 and n not in BASLIK
 BODY=Grp('body'); HEAD=Grp('head')   # HEAD: birinci şahıs kamerada gizlenir
 wv=lambda **k:(lambda a:(a.__setitem__(slice(None),0),[a.__setitem__(BI[b.replace('_','.')],x) for b,x in k.items()],a)[2])(np.zeros(len(BN)))
 def one(b):
@@ -121,9 +123,11 @@ def plate(M_,fn,nu,nv,th,mat,w,uvs=(5,5),bev=.3,col=(1,1,1),dome=0.,mask=None,ri
         a,b=rim
         for r in((0,1,0,b),(0,1,1-b,1)): surf(*r,nu,1,th*1.6,0,GOLD,.6)
         for r in((0,a,0,1),(1-a,1,0,1)): surf(*r,1,nv,th*1.6,0,GOLD,.6)
-LO=bool(os.environ.get('HERO_LO'))
+LO0=LO=bool(os.environ.get('HERO_LO')); BASLIK={'bork','kurk','sarik','fes','kavuk','barata','takke','celenk','tolga','basort','avbork','delibork','efefes','sikke','kulah','yildiz','alinbag','penez','hotoz','horasan','dilimli','kallavi','selimi','kupe','mucevveze','cenksarik','gerdan','murkemer','kemer','gomlek'}   # telefonda da tam çözünürlükte kalan parçalar
 def lathe(M_,prof,o,ax,mat,w,seg=24,uvs=5,col=(1,1,1),sx=1.,sy=1.,flute=None,ref=(0,1,0)):
-    if LO: seg=max(6,int(seg*.45)); prof=prof if len(prof)<5 else prof[:1]+prof[1:-1:2]+prof[-1:]; flute=None if seg<14 else flute
+    if len(prof)==3 and prof[0][0]<.001 and prof[2][0]<.001 and prof[1][0]>.004:   # inci/boncuk: gerçek yuvarlak
+        (_,a0),(r0,a1),(_,a2)=prof; prof=[(max(.0002,r0*math.sin(q)),a1-(a1-a0)*math.cos(q) if q<pi/2 else a1-(a2-a1)*math.cos(q)) for q in np.linspace(0,pi,7)]; seg=max(seg,10)
+    if LO: seg=max(8,int(seg*.7)) if seg<40 else int(seg*.5); flute=None if seg<14 else flute
     ax=np.array(ax,float);ax/=np.linalg.norm(ax); x=np.cross(ref,ax); 
     if np.linalg.norm(x)<.1:x=np.cross((1,0,0),ax)
     x/=np.linalg.norm(x);y=np.cross(ax,x); L=[0]
@@ -293,7 +297,7 @@ for e in(eyeL,eyeR):
     c=np.array([e[0],e[1],e[2]]); lathe(HEAD,prof,c,(0,-1,.02),SKIN,one('head'),24,col=ec)
 # kıl tutamları: bıyık, sakal, kaş
 hs=[f for f in bf if all(V[i][2]>hz-.06 and W[i,BI['head']]>.5 for i in f)]; hb=BVHTree.FromPolygons([tuple(v) for v in V],hs)
-NH=(lambda n:int(n*.26)) if LO else (lambda n:n); NB=0 if HB=='f' else 2 if HB=='b' else 1
+NH=(lambda n:int(n*.26)) if LO0 else (lambda n:n); NB=0 if HB=='f' else 2 if HB=='b' else 1
 def hair(x,z,d,l,wd,col,curl=0.):
     wd*=2.3 if LO else 1
     h=hb.ray_cast(Vector((x,yF-.1,z)),Vector((0,1,0)),.3)

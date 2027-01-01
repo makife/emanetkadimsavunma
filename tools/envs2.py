@@ -1,5 +1,6 @@
 # 17-26. mekânlar
 from kit import *
+import zengin; from zengin import run,blob
 from envs import chim; from shapely.geometry import Point
 IC=18
 def vring(A,cx,cy,prof,mat,n=40,uvs=.4,tint=.7,bump=0.,sc=1.): # dışa bakan dönel yüzey (hafif bozuk)
@@ -112,21 +113,7 @@ def e20():   # PAMUKKALE
     for a in(.3,-.3,1.05,-1.05,1.85,-1.85,2.7,-2.7): x,y=fl(a,11.9); brazier(A,x,y,FI,LMP,.9,.5,70,GO)
     def th(x,y): r=math.hypot(x,y); s=min(1,max(0,(r-17)/50)); return -.08+gz(x,y)*(r<18)+s*(4*fbm(x*.015,y*.015,3)-3)+min(1,max(0,(r-120)/250))*48*max(0,.4+fbm(x*.005,y*.005,3))
     run('env20',A,th,19,LMP,FI,So,rad=(16.8,900,220,120),grass=(2600,.55))
-def dev(A,x,y,a,s,seed,hat=0,z=0.,tilt=0.):   # dev taş baş
-    at=at_(a+pi,x,y); n=30; m=22; P=[]
-    for i in range(m+1):
-        v=i/m; ph=(v-.5)*pi*.985; row=[]
-        for j in range(n):
-            t=j/n*2*pi; r=cos(ph)**.62; X=.62*r*sin(t); Y=.72*r*cos(t); Z=1.05+1.02*sin(ph); fr=max(0,cos(t)); zf=Z
-            g=lambda cx,cz,wx,wz:math.exp(-((X-cx)/wx)**2-((zf-cz)/wz)**2)*(cos(t)>.15)
-            Y+=.22*g(0,1.05,.085,.30)+.10*g(0,.92,.13,.09)-.10*g(.21,1.22,.13,.085)-.10*g(-.21,1.22,.13,.085)+.09*g(0,1.40,.42,.07)+.07*g(0,.70,.18,.05)+.05*g(0,.60,.16,.04)-.05*g(0,.655,.17,.025)+.10*g(0,.32,.34,.24)*(1+.25*sin(X*42)*sin(zf*30))
-            q=1+.03*fbm(X*4+seed,Y*4,Z*4); row.append(at(X*q*s,(Y*q+tilt*(Z-1))*s,z+Z*s))
-        P.append(row)
-    grid(A,P,lambda i,j:(j/n*2.2*s,i/m*1.4*s),S,[[(.75,0,.25*(1-i/m),1)]*n for i in range(m+1)],closeu=True,flip=True)
-    c=at(0,tilt*s,0); 
-    if hat==0: lathe(A,[(.62*s,1.50*s),(.66*s,1.55*s),(.62*s,1.68*s),(.48*s,2.2*s),(.26*s,2.75*s),(0,2.95*s)],(c[0],c[1],z),S,18,uvs=.5)
-    elif hat==1: lathe(A,[(.64*s,1.48*s),(.68*s,1.52*s),(.70*s,1.98*s),(.62*s,2.05*s),(0,2.05*s)],(c[0],c[1],z),S,18,uvs=.5); [prism(A,affinity.translate(Point(0,0).buffer(.09*s),q*.24*s,1.75*s),lambda u,v,d:at(u,.62*s*math.sqrt(max(0,1-(u/(.72*s))**2))+d+tilt*s*.7,z+v),.10*s,-.05,.02,S,tint=.95) for q in(-1,0,1)]
-    else: vring(A,c[0],c[1],[(.60*s,z+1.4*s),(.70*s,z+1.6*s),(.62*s,z+1.95*s),(.3*s,z+2.15*s),(.02,z+2.18*s)],S,22,.6,bump=.10*s)
+dev=zengin.dev
 def e21():   # NEMRUT DAĞI
     A,So,FI,LMP,LV=start(221); gz=ground(A,S,17.5,.13,-.05,.5,.5,f=.5); pave(A,[2.3,3.3,4.4,5.6],(S,),.12,jit=.02,dirt=.4)
     for r0,z0,z1 in((2.25,-.1,.2),(1.8,.2,.42),(1.35,.42,.64)): ngon(A,r0,z0,z1,S,4)
@@ -174,7 +161,7 @@ def mill(A,So,x,y,a,s,z=0.,ph=.3,sail=True):   # yel değirmeni
         t=ph+i/8*2*pi; d=X*sin(t)+Z*cos(t); e=X*sin(t+.62)+Z*cos(t+.62); q=c+d*2.9*s; rod(A,tuple(c),tuple(q),.045*s,WO,6); rod(So,tuple(q),tuple(c+(X*sin(t+pi/4)+Z*cos(t+pi/4))*2.9*s),.012*s,CV,4)
         if sail: strip(So,[[tuple(c+(d*u+e*v*.62*u)*2.75*s+np.array(at(0,.12*sin(pi*v)*s,0))-np.array(at(0,0,0))) for v in np.linspace(0,1,4)] for u in np.linspace(.14,1,7)],CV,lambda i,j:(j*.12,i*.3),(.95,0,0,1))
 def e23():   # YEL DEĞİRMENLERİ
-    A,So,FI,LMP,LV=start(223); gz=ground(A,S,17.0,.05,-.05,.5,.2,f=.4); pave(A,[2.6,3.6,4.7,5.9,7.2,8.5,9.9,11.4],(S,MA),.05,jit=.01,dirt=.2); ngon(A,2.5,-.1,.18,S)
+    A,So,FI,LMP,LV=start(223); gz=ground(A,S,17.0,.05,-.05,.5,.2,f=.4); pave(A,[2.6,3.6,4.7,5.9,7.2,8.5,9.9,11.4,12.8,14.2],(20,20,MA),.0,jit=.004,dirt=.1); ngon(A,2.5,-.1,.18,S)
     mill(A,So,0,.0,0,.72,.18,.2); LMP.append((0,-2.0,1.6,120))
     for a,s,ph in((0,1.25,.1),(.42,1.15,.5),(-.42,1.2,.3),(-.95,1.05,.6)): x,y=fl(a,17.0+1.5*(a==0)); mill(A,So,x,y,a,s,.0,ph)
     G=[.72,-.72,1.5,-1.5,2.35,-2.35]; parapet(A,14.0,G+[0,.42,-.42],MA,.8,1.6,False)
@@ -189,7 +176,7 @@ def e23():   # YEL DEĞİRMENLERİ
     def th(x,y): r=math.hypot(x,y); up=min(1,max(0,(y-10)/14)); s=min(1,max(0,(r-17)/14)); f=min(1,max(0,(r-200)/200)); return -.1+gz(x,y)*(r<18)+(1-up)*(-17*s)+up*s*(3*fbm(x*.02,y*.02,3)-min(1,max(0,(y-60)/60))*22)+f*f*34*max(0,.45+fbm(x*.005,y*.005,4))
     run('env23',A,th,22,LMP,FI,So,rad=(16.8,900,220,120),grass=(3200,-.1))
 def e24():   # TAŞ KÖPRÜ
-    A,So,FI,LMP,LV=start(224); ground(A,S,14.6,z=-.07,dirt=.5); pave(A,[2.2,3.3,4.5,5.8,7.1,8.5,9.9,11.3,12.8,14.4],(S,),.0,dirt=.35); vring(A,0,0,arc(-9,0,15.4,14.5,6),S,64); ngon(A,2.1,-.1,.2,MA); ngon(A,1.65,.2,.4,S)
+    A,So,FI,LMP,LV=start(224); ground(A,S,14.6,z=-.07,dirt=.5); pave(A,[2.2,3.3,4.5,5.8,7.1,8.5,9.9,11.3,12.8,14.4],(S,S,20,S),.0,dirt=.35); vring(A,0,0,arc(-9,0,15.4,14.5,6),S,64); ngon(A,2.1,-.1,.2,MA); ngon(A,1.65,.2,.4,S)
     # köprü feneri: kubbeli taş kandillik
     for i in range(6): x,y=fl(i/6*2*pi+pi/6,1.05); column(A,x,y,.4,1.9,.11,MA)
     lathe(A,[(1.25,2.3),(1.38,2.36),(1.38,2.55),(1.22,2.6)]+[(1.2*cos(t),2.6+1.0*sin(t)) for t in np.linspace(.05,1.52,8)],(0,0,0),LE,24,uvs=.8); alem(A,(0,0,3.6),1.2); lathe(A,[(0,.4),(.45,.4),(.40,.55),(.2,.7),(.18,1.05),(.42,1.2),(.46,1.3),(0,1.25)],(0,0,0),MA,14); FI.append((0,0,1.25,.6)); LMP+=[(0,0,1.8,380),(0,-1.9,1.4,120)]

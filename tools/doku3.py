@@ -79,4 +79,10 @@ def pars():   # pars postu: gül benek
     r=np.random.default_rng(561); d,i=worley(70,562,2,wx=spec(1.5,3,50,s=563)*.010,wy=spec(1.5,3,50,s=564)*.010); th=spec(1.4,4,90,s=565); hal=ss(.42,.36,d[0]+.05*th)*ss(.17,.24,d[0]+.05*th)*ss(-.95,-.55,th+.5*np.sin(i[0])); kuc=ss(.16,.11,worley(260,566,1)[0][0])*ss(.50,.60,d[0]); ic_=ss(.24,.15,d[0]); ben=np.clip(hal+kuc,0,1); tab=mix(C(.80,.56,.27),C(.90,.74,.50),ss(-1,1.3,spec(1.6,1,10,s=567))); tab=mix(tab,C(.62,.36,.13),ic_*.6); tab=mix(tab,C(.060,.036,.024),ben)
     def f(x,y): return tab[np.clip((y*N).astype(int),0,N-1),np.clip((x*N).astype(int),0,N-1)]
     A,D=kurk('pars',f,568,.3,70000,(.008,.017)); kaydet('pars',A,.0014*W(D,1.),.64-.08*D,0,.30,.75,.9)
+@is_
+def kiv():   # kumaş kırışığı: gerilme hatları ve yumuşak katlar (yalnız normal/yükseklik)
+    wx=spec(1.8,1,8,s=581)*.045; wy=spec(1.8,1,8,s=582)*.045; h=np.zeros((N,N),np.float32)
+    for k,(a,b,w) in enumerate(((3,1,1.),(2,-3,.9),(1,4,.7),(5,2,.55),(4,-5,.45),(7,3,.3),(3,8,.3))):
+        g=np.abs(np.sin(((X+wx*(1+.2*k))*a+(Y+wy*(1+.3*k))*b)*pi+k*1.7)); kat=np.exp(-(g/.34)**1.8); h+=w*kat*ss(-.3,1.2,spec(1.7,1,9,s=590+k))
+    h=W(h,26); kaydet('kiv',np.ones((N,N,3),np.float32)*.5,.0085*h+.0010*spec(1.6,3,40,s=588),.8,0,.55,1.,0)
 for n in(SEC or IS): IS[n]()

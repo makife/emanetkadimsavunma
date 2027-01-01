@@ -34,7 +34,15 @@ def edge(g,rad,mat,col=(1,1,1),keep=lambda p:True):   # açık kenarlara şerit 
 # ---- keten gömlek (kollu, zırhsız)
 part('gomlek')
 for s in('.L','.R'): a,d,x,y,L_=limb('farm'+s,'farm'+s); bodypart(BODY,lambda i:W[i,BI['farm'+s]]+W[i,BI['hand'+s]]>.9 and armt(i,'farm'+s,'farm'+s)>.18 and W[i,BI['hand'+s]]<.5,SKIN,lambda p,n:tuple(np.array([.50,.295,.190])*(.92+.16*abs(noise3(*(p*24))))),lambda p:((p-a)@x*4,(p-a)@d*4),.0)
-addg(BODY,SH,uvc(5),WOOL,vary((1.30,1.26,1.14))); 
+addg(BODY,SH,uvc(5),WOOL,vary((1.30,1.26,1.14)))
+_zt=hd['neck'][2]-.012   # yaka yırtmacı: işlemeli pat, düğüm düğmeler, göğüste nakış, bilekte sırma bant
+loft(BODY,[tor(0,z,.0085)[0] for z in np.linspace(zC-.035,_zt-.03,14)],lambda t:(.0165,.0022),SILK,lambda t:tw(0,zC),8,7,(.80,.16,.13),ref=(1,0,0))
+for s_ in(-1,1): loft(BODY,[tor(s_*.0170/.13,z,.0095)[0] for z in np.linspace(zC-.038,_zt-.03,14)],lambda t:.0019,GOLD,tw(0,zC),5,ref=(1,0,0))
+for i in range(7): p,n=tor(0,zC-.022+i*(_zt-.03-zC+.022)/6.6,.0105); lathe(BODY,[(.0062,-.002),(.0066,.0015),(.0045,.0055),(.0002,.0070)],p,n,GOLD,tw(0,zC),10)
+for s_ in(-1,1):
+    for k_ in range(3):   # rumî kıvrım nakış
+        c_=(s_*(.040+.004*k_),zC+.085-.045*k_); loft(BODY,[tor((c_[0]+s_*.016*(1-.7*q)*math.cos(q*7+k_))/.13,c_[1]+.016*(1-.7*q)*math.sin(q*7+k_),.0088)[0] for q in np.linspace(0,1,18)],lambda t:.0013*(1.25-t*.6),GOLD,tw(0,zC),5,ref=(.3,0,1))
+
 # ---- yelek/cepken: önü açık, kolsuz
 def cep(front,low,col,mat,off,name,trim=GOLD,uvs=5):
     part(name); g=sub(SH,lambda p,w:armw(w)<.42 and p[2]>low and p[2]<hd['neck'][2]+.018 and not(abs(fw(p))<front+.10*max(0,(p[2]-zC)/.12) and p[1]<cyT),off); addg(BODY,g,uvc(uvs),mat,vary(col)); 
@@ -49,9 +57,9 @@ def fs_(u,v): t=u*2*pi; q=math.sin(min(1,v)*pi/2); r=(1.03-.10*v)*math.cos(max(0
 shell(HEAD,fs_,30 if LO else 52,10,WOOL,hw_,lambda i,j:(j*.05,i*.08),(.72,.055,.04),.005)
 def burma(R0,zc,tilt,wt,turns,col,nk=2,ph=0.):
     for k_ in range(nk):
-        n=30 if LO else 64; m=6 if LO else 9; P=[]
+        n=max(84,int(turns*13)) if LO0 else max(120,int(turns*20)); m=12 if LO0 else 18; P=[]
         for i in range(m):
-            a=i/m*2*pi; P.append([ell(j/n*2*pi,R0,zc+tilt*math.cos(j/n*2*pi+.6)+.012*math.sin(j/n*2*pi*turns+k_*pi+ph)+wt*math.sin(a),.012*math.cos(j/n*2*pi*turns+k_*pi+ph)+wt*math.cos(a)) for j in range(n)])
+            a=i/m*2*pi; P.append([ell(j/n*2*pi,R0,zc+tilt*math.cos(j/n*2*pi+.6)+.012*math.sin(j/n*2*pi*turns+k_*pi+ph)+wt*(1+.07*abs(math.sin(a*4.5+j/n*2*pi*3))**.6)*math.sin(a),.012*math.cos(j/n*2*pi*turns+k_*pi+ph)+wt*(1+.07*abs(math.sin(a*4.5+j/n*2*pi*3))**.6)*math.cos(a)) for j in range(n)])
         grid(HEAD,P,lambda i,j:(j/n*4,i*.05),WOOL,lambda i,j,c=np.array(col[k_%len(col)]):tuple(c*(.78+.22*math.cos(i/m*2*pi))),hw1,closeu=True,closev=True)
 burma(1.09,.022,.010,.017,7,[W2,(.10,.18,.42)])
 pt=fs_(0,.995); loft(HEAD,[pt,pt+[.01,.06,.012],pt+[.03,.10,-.02],pt+[.035,.115,-.09]],lambda t:.0022,GOLD,hw1,5)

@@ -1,5 +1,6 @@
 # 7-16. mekânlar
 from kit import *
+import zengin; from zengin import run
 def e7():   # TERSANE: rıhtım, kızakta kadırga
     A,So,FI,LMP,LV=start(77); ground(A,S,15.6,z=-.07,dirt=.8); pave(A,[3.6,4.8,6.0,7.3,8.6,9.9,11.2],(S,),.03,dirt=.5)
     for i in range(int(2*pi*12.4/.42)): a0=i/(int(2*pi*12.4/.42))*2*pi; slab(A,a0,a0+.031,11.2,14.4,.02+rnd.gauss(0,.008),WO,lambda u,v:(v*.8,u*.8),bev=.012,sub=1,thk=.12)
@@ -320,13 +321,13 @@ def e16():  # YAYLA: Ulu Çınar
     A,So,FI,LMP,LV=start(176); gz=ground(A,LW,17.5,.14,-.03,.66,.05,f=.35)
     pave(A,[1.9,2.7],(S,),.25,d=.02,jit=.03)
     # gövde
-    n=22; Z=np.linspace(-.3,4.6,14); P=[]
+    n=44; Z=np.linspace(-.3,4.6,26); P=[]
     for z in Z: q=(z+.3)/4.9; r=1.05*(1.0-.42*q)+.75*max(0,1-q*4.2)**2; P.append([((r*(1+.13*sin(j/n*2*pi*5+q*2)*(1-.5*q)+.10*fbm(sin(j/n*6.28)*2,cos(j/n*6.28)*2,z*.5)))*sin(j/n*2*pi)+.12*q,(r*(1+.13*sin(j/n*2*pi*5+q*2)*(1-.5*q)+.10*fbm(sin(j/n*6.28)*2,cos(j/n*6.28)*2,z*.5)))*cos(j/n*2*pi),z) for j in range(n)])
-    grid(A,P,lambda i,j:(i*.35,j/n*4),WO,[[(.6,0,.35*(j%4==0),1) for j in range(n)]]*len(Z),closeu=True,flip=True)
+    grid(A,P,lambda i,j:(j/n*4,i*.127),19,[[(.6,0,.35*(j%4==0),1) for j in range(n)]]*len(Z),closeu=True,flip=True)
     c=np.array([.12,0,4.4]); T=[]
     for i in range(8):
-        a=i/8*2*pi+.2; d=np.array([sin(a),cos(a),.55+.45*(i%2)]); d/=np.linalg.norm(d); e=c+d*rnd.uniform(3.0,3.8); m=c+d*1.7+np.array([0,0,.2]); rod(A,c-[0,0,.3],m,.34,WO,9,r2=.22); rod(A,m,e,.22,WO,8,r2=.09); T.append(e)
-        for _ in range(2): f=e+np.array([rnd.gauss(0,1.),rnd.gauss(0,1.),rnd.uniform(.3,1.2)]); rod(A,m+(e-m)*.5,f,.09,WO,6,r2=.03); T.append(f)
+        a=i/8*2*pi+.2; d=np.array([sin(a),cos(a),.55+.45*(i%2)]); d/=np.linalg.norm(d); e=c+d*rnd.uniform(3.0,3.8); m=c+d*1.7+np.array([0,0,.2]); rod(A,c-[0,0,.3],m,.34,19,9,r2=.22); rod(A,m,e,.22,19,8,r2=.09); T.append(e)
+        for _ in range(2): f=e+np.array([rnd.gauss(0,1.),rnd.gauss(0,1.),rnd.uniform(.3,1.2)]); rod(A,m+(e-m)*.5,f,.09,19,6,r2=.03); T.append(f)
     T.append(c+[0,0,3.6]); T.append(c+[.8,.8,3.0]); T.append(c+[-.9,-.6,3.1])
     for i,e in enumerate(T):
         r=rnd.uniform(1.15,1.6); blob(So,e,r,LF,seed=i,rough=.42,seg=(12,8),uvs=1.5,sz=.72)
@@ -357,9 +358,9 @@ def e16():  # YAYLA: Ulu Çınar
     for a,r in((.8,11.6),(2.5,11.2),(-2.5,11.4),(-.75,11.8)):   # kovanlar
         x,y=fl(a,r); [lathe(A,[(0,-.42),(.23,-.42),(.23,.42),(0,.42)],(x+.55*j*cos(a),y-.55*j*sin(a),.62),WO,12,fr_(a),1,rnd.random()) for j in range(3)]; bx(A,(x+.55*cos(a),y-.55*sin(a),.36),(1.9,.7,.07),WO,-a); [rod(A,(x+.55*cos(a)+s*cos(a)*.8,y-.55*sin(a)-s*sin(a)*.8,-.1),(x+.55*cos(a)+s*cos(a)*.8,y-.55*sin(a)-s*sin(a)*.8,.36),.06,WO,6) for s in(-1,1)]
     def pine(x,y,z,h):
-        rod(A,(x,y,z-.5),(x,y,z+h*.3),.05*h**.7,WO,6)
-        for k_ in range(6):
-            q=k_/6; r=h*.22*(1-q)**.85+.12; zc=z+h*(.16+.80*q); n=11; ph=rnd.random()*3; Pp=[[(x+sin(ph+j/n*2*pi)*r*s*(1+.2*(j%2)),y+cos(ph+j/n*2*pi)*r*s*(1+.2*(j%2)),zc+dz*h-.03*h*(j%2)*(s>.5)) for j in range(n)] for s,dz in((.02,.14),(.5,.06),(1.,-.02),(.45,.0))]; grid(A,Pp,lambda i,j:(j/n*4*r*.6,i*.45),LF,[[(rnd.uniform(.2,.8),0,.2,1)]*n]*4,closeu=True)
+        rod(A,(x,y,z-.5),(x,y,z+h*.3),.05*h**.7,19,6)
+        for k_ in range(9):
+            q=k_/9; r=(h*.22*(1-q)**.85+.12)*rnd.uniform(.9,1.1); zc=z+h*(.14+.83*q); n=18; ph=rnd.random()*3; Pp=[[(x+sin(ph+j/n*2*pi)*r*s*(1+.2*(j%2)),y+cos(ph+j/n*2*pi)*r*s*(1+.2*(j%2)),zc+dz*h-.03*h*(j%2)*(s>.5)) for j in range(n)] for s,dz in((.02,.14),(.5,.06),(1.,-.02),(.45,.0))]; grid(A,Pp,lambda i,j:(j/n*4*r*.6,i*.45),LF,[[(rnd.uniform(.2,.8),0,.2,1)]*n]*4,closeu=True)
     def th(x,y): r=math.hypot(x,y); s=min(1,max(0,(r-18)/45)); m=min(1,max(0,(r-80)/330)); return -.08+gz(x,y)*(r<18)+s*(4*fbm(x*.018,y*.018,3)-1)+m*m*(3-2*m)*(95*max(0,.45+fbm(x*.0045,y*.0045,3,5)))
     for i in range(60): a=rnd.random()*6.28; r=rnd.uniform(19,75); x,y=fl(a,r); pine(x,y,th(x,y),rnd.uniform(7,13))
     for i in range(500):   # çayır çiçekleri
