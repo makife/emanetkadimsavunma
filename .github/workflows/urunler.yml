@@ -11,7 +11,7 @@ on:
       hedef:
         description: Nerede
         type: choice
-        options: [hepsi, Google Play, App Store, RevenueCat]
+        options: [hepsi, Google Play, App Store, RevenueCat, Sınama]
         default: hepsi
 
 permissions:
