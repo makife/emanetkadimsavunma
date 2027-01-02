@@ -1,0 +1,40 @@
+name: Mağaza sayfası
+
+# Elle başlatılır. "yaz" kapalıyken yalnız şu anki hâli gösterir; açıkken metinleri ve ekran görüntülerini yükler, incelemeye göndermez.
+on:
+  workflow_dispatch:
+    inputs:
+      yaz:
+        description: Metinleri ve görselleri yükle
+        type: boolean
+        default: false
+      hedef:
+        description: Nerede
+        type: choice
+        options: [hepsi, Google Play, App Store]
+        default: hepsi
+
+permissions:
+  contents: read
+
+concurrency:
+  group: urunler
+  cancel-in-progress: false
+
+jobs:
+  sayfa:
+    name: Sayfa
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node mobil/sayfa.mjs ${{ inputs.yaz && 'yaz' || 'bak' }}
+        env:
+          HEDEF: ${{ inputs.hedef }}
+          PLAY_HESAP: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          ASC_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+          ASC_NO: ${{ secrets.APPSTORE_API_KEY_ID }}
+          ASC_YAYINCI: ${{ secrets.APPSTORE_API_ISSUER_ID }}
