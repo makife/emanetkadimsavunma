@@ -38,7 +38,7 @@ Repo > Settings > Secrets and variables > Actions > **Secrets**:
 | APPSTORE_API_ISSUER_ID | Aynı sayfadaki Issuer ID |
 | APPLE_TEAM_ID | developer.apple.com > Membership, 10 karakterli Team ID |
 
-Aynı sayfada **Variables** (gizli değil, isteğe bağlı): `REVENUECAT_IOS`, `REVENUECAT_ANDROID`, `SUNUCU_URL`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `PLAY_KANAL` (boşsa `internal`).
+Aynı sayfada **Variables** (gizli değil, isteğe bağlı): `REVENUECAT_IOS`, `REVENUECAT_ANDROID`, `SUNUCU_URL`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `PLAY_KANAL` (boşsa `internal,alpha`: iç test ve kapalı test).
 
 İlk seferde elle yapılacaklar:
 1. Play Console'da uygulamayı aç ve ilk AAB'yi elle yükle. Dosya, Actions çalışmasının altındaki `emanet-android-…` paketinde.

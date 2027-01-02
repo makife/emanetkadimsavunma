@@ -101,7 +101,7 @@ jobs:
         if: steps.imza.outputs.var == 'evet' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.gonder)
         env:
           PLAY_HESAP: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          PLAY_KANAL: ${{ vars.PLAY_KANAL || 'internal' }}
+          PLAY_KANAL: ${{ vars.PLAY_KANAL || 'internal,alpha' }}
         run: |
           if [ -z "$PLAY_HESAP" ]; then echo "::warning::PLAY_SERVICE_ACCOUNT_JSON yok, Google Play'e gönderilmedi"; exit 0; fi
           node mobil/play.mjs mobil/android/app/build/outputs/bundle/release/app-release.aab
