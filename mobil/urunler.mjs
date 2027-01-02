@@ -61,6 +61,6 @@ async function kedi() {
     const K = (await hepsi(`/projects/${p.id}/apps/${a.id}/public_api_keys`)).filter(x => x.environment === 'production'); yaz(`  ${tip} genel anahtarı (gizli değil, ayar.json'a yazılır): ${K.map(x => x.key).join(' ') || 'yok'}`);
   } catch (e) { hata++; yaz(`  ${tip}: HATA ${e.message}`); } }
 
-for (const [ad, f, var_] of [['Google Play', play, E.PLAY_HESAP], ['App Store', elma, E.ASC_P8 && E.ASC_NO && E.ASC_YAYINCI], ['RevenueCat', kedi, E.RC_GIZLI]]) { yaz(ad + (YAZ ? '' : ' (yalnız bakılıyor)')); if (!var_) { yaz('  anahtarı eklenmemiş, atlandı'); continue; } try { await f(); } catch (e) { hata++; yaz('  HATA ' + e.message); } }
+for (const [ad, f, var_] of [['Google Play', play, E.PLAY_HESAP], ['App Store', elma, E.ASC_P8 && E.ASC_NO && E.ASC_YAYINCI], ['RevenueCat', kedi, E.RC_GIZLI]]) { if (E.HEDEF && E.HEDEF !== 'hepsi' && E.HEDEF !== ad) continue; yaz(ad + (YAZ ? '' : ' (yalnız bakılıyor)')); if (!var_) { yaz('  anahtarı eklenmemiş, atlandı'); continue; } try { await f(); } catch (e) { hata++; yaz('  HATA ' + e.message); } }
 if (E.GITHUB_STEP_SUMMARY) fs.appendFileSync(E.GITHUB_STEP_SUMMARY, '```\n' + ozet.join('\n') + '\n```\n');
 process.exit(hata ? 1 : 0);
