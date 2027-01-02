@@ -70,11 +70,17 @@ def kv(u,v): t=u*2*pi; r=(1.02+.16*v)*(1+.022*math.cos(t*14)*min(1,v*4))*(1 if v
 shell(HEAD,kv,56 if LO else 84,14,WOOL,hw_,lambda i,j:(j*.05,i*.1),(.60,.05,.045),.006)
 burma(1.13,.030,-.012,.022,5,[W2,(1.25,1.2,1.05)],2); burma(1.18,.066,.014,.018,6,[(1.35,1.3,1.18),W2],2,1.)
 plume(hc+np.array([0,-hy*1.16,.17]),(0,.05,1),40,.17,(.80,.05,.04),hw1,.16)
-part('cubbe'); _g=sub(SH,lambda p,w:p[2]>zW+.02 and p[2]<hd['neck'][2]+.02 and not(abs(fw(p))<D2(13) and p[1]<cyT),lambda P,Wg,N:.012+.022*np.array([armw(w) for w in Wg])); addg(BODY,_g,uvc(5),WOOL,vary((.50,.045,.05))); edge(_g,.007,GOLD)
+part('cubbe'); _g=sub(SH,lambda p,w:w[BI['farm.L']]+w[BI['farm.R']]<.42 and p[2]>zW+.02 and p[2]<hd['neck'][2]+.02 and not(abs(fw(p))<D2(13) and p[1]<cyT),lambda P,Wg,N:.012+.022*np.array([armw(w) for w in Wg])); addg(BODY,_g,uvc(5),WOOL,vary((.50,.045,.05))); edge(_g,.007,GOLD)
 for s in(-1,1):
     for k_ in range(7): z=zW+.06+k_*.036; loft(BODY,[tor(s*x/.13,z,.020)[0] for x in np.linspace(.030,.085,5)],lambda t:(.0045,.003),GOLD,tw(0,z),5)
 for s in('.L','.R'):
-    f_=limbmap('farm'+s,.016); shell(BODY,lambda u,v:f_(u*2*pi,.05+.78*v,.012+.034*v**1.5)[0],20,8,WOOL,one('farm'+s),lambda i,j:(j*.08,i*.1),(.50,.045,.05),.005); loft(BODY,[f_(u,.83,.047)[0] for u in np.linspace(0,2*pi,25)],lambda t:(.006,.006),GOLD,one('farm'+s),6)
+    f_=limbmap('farm'+s,.016); shell(BODY,lambda u,v:f_(u*2*pi,-.03+.86*v,.027+.019*v**1.5)[0],20,8,WOOL,one('farm'+s),lambda i,j:(j*.08,i*.1),(.50,.045,.05),.005); loft(BODY,[f_(u,.83,.047)[0] for u in np.linspace(0,2*pi,25)],lambda t:(.006,.006),GOLD,one('farm'+s),6)
+    # dirsek körüğü: üst kol ile önkol yeni arasındaki açıklığı, ikisiyle birlikte bükülerek kapatır
+    fu_=limbmap('uarm'+s,.0); aU,dU,_,_,LU=limb('uarm'+s,'uarm'+s); aF,dF,xF,yF,LF=limb('farm'+s,'farm'+s); rU=np.mean([np.linalg.norm(fu_(q,.82)[0]-(aU+dU*LU*.82)) for q in np.linspace(0,6.2,12)])+.029; rF=np.mean([np.linalg.norm(f_(q,.16)[0]-(aF+dF*LF*.16)) for q in np.linspace(0,6.2,12)])+.018
+    def dk_(u,v,aU=aU,dU=dU,LU=LU,aF=aF,dF=dF,xF=xF,yF=yF,LF=LF,rU=rU,rF=rF):
+        q=v*2-1; c=aF+(dU*LU*.30*q if q<0 else dF*LF*.30*q); d=dU+(dF-dU)*v; d/=np.linalg.norm(d); e=xF*math.cos(u*2*pi)+yF*math.sin(u*2*pi); e=e-d*(e@d); e/=np.linalg.norm(e); return c+e*(rU+(rF-rU)*v+.004*math.sin(v*pi)-.020*max(0.,1-v*2.6))
+    def dw_(i,j,s=s): k=float(ss(.18,.82,i/10)); a=np.zeros(len(BN)); a[BI['uarm'+s]]=1-k; a[BI['farm'+s]]=k; return a
+    shell(BODY,dk_,20,10,WOOL,dw_,lambda i,j:(j*.08,i*.1),(.50,.045,.05),.004,edge=False)
 # ---- BOSTANCI: uzun al barata, ucu arkaya sarkar
 part('barata')
 def br_(u,v):   # tepede kırılıp geriye yatan, yassı keçe torba

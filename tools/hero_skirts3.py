@@ -14,7 +14,7 @@ for a,b in((D2(-52),D2(52)),(D2(70),D2(290))): skirt(a,b,lambda t:zS-.20+.09*abs
 # demirci: önde dize inen kalın deri önlük
 part('etek19'); skirt(D2(-66),D2(66),lambda t:zS-.02+.05*abs(t),lambda t,v:(.165+.045*sid(t))*v**.6,lambda t,v:.006*v*math.sin(t*9),LEATHER,LEATHER,56,14,3.4,col=(.72,.44,.28),icol=(.3,.19,.13),trim=LEATHER,trimw=.03,off=.008)
 # efe kızı: kat kat, dizde biten kloş etek
-part('etek20'); skirt(D2(4),D2(356),lambda t:zS-.08,lambda t,v:(.185+.055*sid(t))*(1-.34*bkk(t))*v**.7,lambda t,v:.020*v**.8*math.sin(t*19),WOOL,WOOL,132,16,5.,col=(.42,.045,.10),icol=(.9,.8,.6),trim=GOLD,trimw=.05,off=.0)
+part('etek20'); skirt(D2(4),D2(356),lambda t:zS-.08,lambda t,v:(.185+.055*sid(t))*(1-.34*bkk(t))*v**.7,lambda t,v:.020*v**.8*math.sin(t*19),WOOL,WOOL,132,16,5.,col=(.42,.045,.10),icol=(.30,.035,.075),trim=GOLD,trimw=.05,off=.0)
 skirt(D2(-30),D2(30),lambda t:zS+.02+.10*abs(t),lambda t,v:(.165+.05*sid(t))*v**.68,lambda t,v:.006*v*math.sin(t*14),SILK,WOOL,30,14,1.4,col=(1,1,1),icol=(.5,.3,.08),trim=GOLD,trimw=.05,uvv=2.4,off=.016)
 # sultan: yere değen, arkada kuyruklu ağır kemha
 part('etek21'); skirt(D2(5),D2(355),lambda t:zF+.07-.02*bkk(t),lambda t,v:(.225+.07*sid(t))*(1-.15*bkk(t))*v**.52,lambda t,v:.020*v**.8*math.sin(t*13),SILK,WOOL,132,24,1.,col=(1,1,1),icol=(.62,.42,.10),trim=GOLD,trimw=.05,uvv=2.8,off=.008)

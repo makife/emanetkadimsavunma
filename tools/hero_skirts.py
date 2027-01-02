@@ -10,7 +10,10 @@ def skw(t,z):
 def skirt(t0,t1,hem,flare,fold,mat,inner,nu,nv,uvs,col=(1,1,1),icol=(.3,.3,.3),off=.004,th=.005,trim=None,trimw=.05,uvv=None,side=True,sd=0.):
     # hem(t): etek ucu yüksekliği, flare(t,v): açılma, fold(t,v): kıvrım
     if LO: nu,nv=int(nu*.5),max(6,int(nv*.6))
-    def P(u,v,o=0.): t=t0+(t1-t0)*u; z=Zt+(hem(t)-Zt)*v; R_=RB(t,z)+.020+flare(t,v)+fold(t,v)+off+o; return np.array([math.sin(t)*R_,cyT-math.cos(t)*R_,z])
+    def P(u,v,o=0.):
+        t=t0+(t1-t0)*u
+        if v==0: z=Zt+.032; R_=min(TR(t,Zt),TR(t,z))+(.020 if HR in('g','p') else .013)+off*.5+o; return np.array([math.sin(t)*R_,cyT-math.cos(t)*R_,z])   # üst kenar kemerin arkasına girer
+        z=Zt+(hem(t)-Zt)*v; R_=kdok(t,z,RB(t,z)+.020+flare(t,v)+fold(t,v)+off+o,off+o); return np.array([math.sin(t)*R_,cyT-math.cos(t)*R_,z])
     W=lambda u,v:skw(t0+(t1-t0)*u,P(u,v)[2]); C_=(lambda i,j:col(j/nu,i/nv)) if callable(col) else col
     WT=[[W(j/nu,i/nv) for j in range(nu+1)] for i in range(nv+1)]; wf=lambda i,j:WT[i][j]
     grid(BODY,[[P(j/nu,i/nv) for j in range(nu+1)] for i in range(nv+1)],lambda i,j:((t1-t0)*j/nu*uvs,i/nv*(uvv or uvs*.62)),mat,C_,wf,flip=True); grid(BODY,[[P(j/nu,i/nv,-th) for j in range(nu+1)] for i in range(nv+1)],lambda i,j:((t1-t0)*j/nu*uvs,i/nv*(uvv or uvs*.62)),inner,icol,wf)

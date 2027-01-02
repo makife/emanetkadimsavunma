@@ -413,10 +413,12 @@ zK=hd['shin.L'][2]; Zt=zW-.045
 PAN=[(D2(7),D2(94)),(D2(88),D2(177)),(D2(183),D2(272)),(D2(266),D2(353))]   # yan, arka, arka, yan: yırtmaçlı dört parça
 def Lz(t): q=(1-math.cos(t))/2; return (zK+.045)+(-.185)*float(ss(.12,.80,q))    # önde diz üstü, arkada uzun
 def RB(t,z): return TR(t,max(z,zW-.085))
+def kdok(t,z,R,o=0.):   # kumaş kuşağın altından bele bitişik çıkar, kalçanın dolgunluğuna 26 cm boyunca yumuşakça açılır: raf gibi çıkıntı olmaz
+    s=min(1.,max(0.,(Zt-z)/.26)); e=1.45*s-.45*s*s; R0=TR(t,Zt)+(.023 if HR=='g' else .019 if HR=='p' else .014)+o; return R0+(R-R0)*e
 def hipr(t,v,z,fl):   # kemerden başlayan, kalçaya oturan yarıçap (arkada çıkıntı yok)
     b=RB(t,z); bk=max(0.,-math.cos(t)); return b+.010+fl*v**.8*(1-.45*bk)
 def kp(t,v,o=0.,amp=0.,sd=0.):
-    fo=amp*v**.7*(math.sin(t*17+sd+1.2*math.sin(t*5+sd))+.4*math.sin(t*31+sd*2)); z=Zt+(Lz(t)-Zt)*v; R_=RB(t,z)+.020+(.115+.075*abs(math.sin(t)))*(1-.45*max(0.,-math.cos(t)))*v**.5+fo+o; return np.array([math.sin(t)*R_,cyT-math.cos(t)*R_,z])
+    fo=amp*v**.7*(math.sin(t*17+sd+1.2*math.sin(t*5+sd))+.4*math.sin(t*31+sd*2)); z=Zt+(Lz(t)-Zt)*v; R_=RB(t,z)+.020+(.115+.075*abs(math.sin(t)))*(1-.45*max(0.,-math.cos(t)))*v**.5+fo+o; R_=kdok(t,z,R_,fo+o); return np.array([math.sin(t)*R_,cyT-math.cos(t)*R_,z])
 for c in range(12):
     a,b=PAN[c//3]; t=a+(b-a)*(c%3)/2
     for j in range(4): hd[f'sk{c}_{j}']=kp(t,j/4); tl[f'sk{c}_{j}']=kp(t,(j+1)/4)
@@ -447,7 +449,7 @@ def panel(p,sd):
 for p_ in range(4): panel(p_,1.3+p_*1.7)
 part('mhem')
 # zincir etek: kısa, bacakla birlikte hareket eder
-def mh(t,v,o=0.): f=.004*v*math.sin(t*22+1); z=zW-.022-.155*v+.008*math.sin(t*16)*v; R_=hipr(t,v,z,.070+.045*abs(math.sin(t)))+.014+f+o; return np.array([math.sin(t)*R_,cyT-math.cos(t)*R_,z])
+def mh(t,v,o=0.): f=.004*v*math.sin(t*22+1); z=zW-.022-.155*v+.008*math.sin(t*16)*v; R_=hipr(t,v,z,.070+.045*abs(math.sin(t)))+.014+f+o; R_=kdok(t,z,R_,.013+o); return np.array([math.sin(t)*R_,cyT-math.cos(t)*R_,z])
 def mw(t,v): a=np.zeros(len(BN)); k=.90*v**.8; l=float(ss(-.30,.30,math.sin(t))); a[BI['hips']]=1-k; a[BI['thigh.L']]=k*l; a[BI['thigh.R']]=k*(1-l); return a
 nm=48 if LO else 110
 for o,fl,cl in((0.,True,(.85,)*3),(-.004,False,(.3,)*3)): grid(BODY,[[mh(D2(5)+(2*pi-D2(10))*j/nm,i/4,o) for j in range(nm+1)] for i in range(5)],lambda i,j:(j/nm*14,i/4*1.5),MAIL,cl,lambda i,j:mw(D2(5)+(2*pi-D2(10))*j/nm,i/4),flip=fl)

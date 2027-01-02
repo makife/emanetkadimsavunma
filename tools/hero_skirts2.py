@@ -9,7 +9,7 @@ for a,b in((D2(128),D2(176)),(D2(184),D2(232))): skirt(a,b,lambda t:zS-.22,lambd
 part('etek6'); P,W_=skirt(D2(6),D2(352),lambda t:zS+.12-.30*float(ss(D2(330),D2(60),t)),lambda t,v:(.125+.050*sid(t))*(1-.42*bkk(t))*v**.6,lambda t,v:.013*v**.7*math.sin(t*13+1),WOOL,WOOL,124,16,5.,col=(.10,.22,.09),icol=(.52,.36,.14),trim=LEATHER,trimw=.04,off=.004)
 # casus: ince dört şerit, uçları sivri
 part('etek7')
-for a,b,h_ in((D2(8),D2(66),-.02),(D2(100),D2(174),-.24),(D2(186),D2(260),-.24),(D2(294),D2(352),-.02)): skirt(a,b,lambda t,a=a,b=b,h_=h_:zS+h_-.16*(1-abs(2*(t-a)/(b-a)-1)),lambda t,v:(.125+.05*sid(t))*(1-.40*bkk(t))*v**.6,lambda t,v:.008*v*math.sin(t*16),WOOL,WOOL,28,16,5.,col=(.060,.064,.075),icol=(.09,.03,.035),trim=LEATHER,trimw=.03)
+for a,b,h_ in((D2(8),D2(66),-.02),(D2(100),D2(174),-.24),(D2(186),D2(260),-.24),(D2(294),D2(352),-.02)): skirt(a,b,lambda t,a=a,b=b,h_=h_:zS+h_-.16*(1-abs(2*(t-a)/(b-a)-1)),lambda t,v:(.125+.05*sid(t))*(1-.40*bkk(t))*v**.6,lambda t,v:.008*v*math.sin(t*16),WOOL,WOOL,28,16,5.,col=(.060,.064,.075),icol=(.045,.038,.04),trim=LEATHER,trimw=.03)
 # şehzade: ağır ak kemha, önde geniş açık, arkada kuyruklu; alttan ikinci al katman
 part('etek8'); skirt(D2(3),D2(357),lambda t:zF+.10+.10*UF(t),lambda t,v:(.165+.08*sid(t))*(1-.42*bkk(t))*v**.62,lambda t,v:.010*v*math.sin(t*10),SILK,WOOL,110,22,1.15,col=(1.1,1.1,1.1),icol=(.55,.09,.07),trim=GOLD,trimw=.06,uvv=3.2,off=.012)
 # ayıboğan: zımbalı kalın deri şeritler, altında ayı kürkü
