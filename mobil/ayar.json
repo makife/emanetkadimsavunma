@@ -11,14 +11,14 @@
   "reklam": {
     "deneme": true,
     "android": {
-      "uygulama": "",
-      "gecis": "",
-      "odul": ""
+      "uygulama": "ca-app-pub-4768026665961339~1763974230",
+      "gecis": "ca-app-pub-4768026665961339/7945762876",
+      "odul": "ca-app-pub-4768026665961339/1404259466"
     },
     "ios": {
-      "uygulama": "",
+      "uygulama": "ca-app-pub-4768026665961339~8959937971",
       "gecis": "",
-      "odul": ""
+      "odul": "ca-app-pub-4768026665961339/5128027842"
     }
   }
 }
