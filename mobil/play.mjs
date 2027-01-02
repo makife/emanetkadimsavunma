@@ -1,6 +1,6 @@
-// AAB dosyasını Google Play'e yükler: PLAY_HESAP=<hizmet hesabı JSON> PLAY_KANAL=internal,alpha node play.mjs app.aab
+// AAB dosyasını Google Play'e yükler: PLAY_HESAP=<hizmet hesabı JSON> PLAY_KANAL=alpha node play.mjs app.aab
 import fs from 'fs'; import crypto from 'crypto';
-const PAKET = 'com.ergan.emanetkadimsavunma', KOK = process.env.PLAY_API || 'https://androidpublisher.googleapis.com', h = JSON.parse(process.env.PLAY_HESAP), kanallar = (process.env.PLAY_KANAL || 'internal,alpha').split(',').map(x => x.trim()).filter(Boolean), aab = fs.readFileSync(process.argv[2]);
+const PAKET = 'com.ergan.emanetkadimsavunma', KOK = process.env.PLAY_API || 'https://androidpublisher.googleapis.com', h = JSON.parse(process.env.PLAY_HESAP), kanallar = (process.env.PLAY_KANAL || 'alpha').split(',').map(x => x.trim()).filter(Boolean), aab = fs.readFileSync(process.argv[2]);
 const b = o => Buffer.from(JSON.stringify(o)).toString('base64url'), t = Math.floor(Date.now() / 1000), uri = h.token_uri || 'https://oauth2.googleapis.com/token';
 const g = `${b({ alg: 'RS256', typ: 'JWT' })}.${b({ iss: h.client_email, scope: 'https://www.googleapis.com/auth/androidpublisher', aud: uri, iat: t, exp: t + 3000 })}`, jwt = `${g}.${crypto.sign('RSA-SHA256', Buffer.from(g), h.private_key).toString('base64url')}`;
 const oku = async (r, ne) => { const m = await r.text(); if (!r.ok) { const e = Error(`${ne}: ${r.status} ${m.slice(0, 600)}`); e.metin = m; throw e; } return m ? JSON.parse(m) : {}; };
