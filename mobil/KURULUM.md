@@ -2,26 +2,19 @@
 
 Gerekenler: Node 24, Android için Android Studio, iOS için Mac ve Xcode, RevenueCat hesabı.
 
-## 1. Ürünleri aç
-App Store Connect ve Google Play Console'da aynı kimliklerle "tüketilebilir" ürün aç. Fiyatı sen belirlersin, oyun mağazadaki fiyatı gösterir.
+## 1. Ürünler ve RevenueCat (otomatik)
+Ürün listesi ve fiyatlar `mobil/urunler.json` içinde. Actions > **Mağaza ürünleri** > Run workflow: önce `yaz` kapalı çalıştır (yalnız durumu gösterir), sonra `yaz` açık çalıştır. Google Play, App Store ve RevenueCat'te eksik ürünleri açar, var olanların adına ve fiyatına dokunmaz. Sonunda RevenueCat'in iki genel anahtarını yazar, onlar `ayar.json` dosyasına girer.
 
-| Kimlik | Verdiği |
+Ek Secrets:
+
+| Ad | Nereden |
 |---|---|
-| akce_avuc | 1.500 akçe |
-| akce_kese | 5.000 akçe |
-| akce_torba | 12.000 akçe |
-| akce_sandik | 28.000 akçe |
-| akce_hazine | 75.000 akçe |
-| akce_saray | 180.000 akçe |
-| baslangic_paketi | 5.000 akçe, Yeniçeri, her azıktan 2 |
-| reklamsiz | Reklamları kalıcı kaldırır |
+| REVENUECAT_GIZLI | RevenueCat > proje > API keys > yeni **v2** gizli anahtar, Project configuration okuma ve yazma izniyle |
+| APPLE_IAP_P8, APPLE_IAP_ID | App Store Connect > Users and Access > Integrations > **In-App Purchase** anahtarı ve Key ID'si |
 
-`reklamsiz` farklıdır: App Store Connect'te **Non-Consumable** (tüketilmeyen) aç, RevenueCat'te Google ürününü **consumable işaretleme**. Yoksa telefon değişince geri yüklenemez.
+Play Console'da hizmet hesabına mağaza varlığını yönetme, finansal verileri görme, sipariş ve abonelikleri yönetme izinleri de verilir. İki mağazada da ödeme sözleşmesi (Play ödeme profili, Apple Paid Apps) tamam olmalı.
 
-## 2. RevenueCat
-1. Yeni proje aç, App Store ve Play Store uygulamalarını ekle (paket adı: `com.ergan.emanetkadimsavunma`).
-2. Ürünleri içeri al. `reklamsiz` dışındaki Google ürünlerini "consumable" işaretle. Bu işaret olmazsa aynı paket ikinci kez alınamaz.
-3. İki genel SDK anahtarını `REVENUECAT_IOS` ve `REVENUECAT_ANDROID` değişkenlerine (bilgisayarda derliyorsan `ayar.json` içine) yaz (`appl_` ve `goog_` ile başlar).
+`reklamsiz` tüketilmeyen, diğerleri tüketilen üründür.
 
 ## 3. Otomatik gönderim (GitHub Actions)
 `main` dalına her push'ta `.github/workflows/magaza.yml` çalışır: Android'de imzalı AAB ve APK, iOS'ta arşiv üretir, sonra test kanallarına yükler. Eksik anahtar varsa o gönderim atlanır, derleme yine yapılır. Herkese açık yayına geçişi mağaza panelinden sen onaylarsın.
@@ -71,7 +64,7 @@ Kurgu: dev yenilip mekân bitince sonuç ekranından önce geçiş reklamı (ilk
 | ADMOB_ANDROID_APP, ADMOB_IOS_APP | Uygulama kimliği (içinde `~` var) |
 | ADMOB_ANDROID_GECIS, ADMOB_IOS_GECIS | Geçiş birimi (içinde `/` var) |
 | ADMOB_ANDROID_ODUL, ADMOB_IOS_ODUL | Ödüllü birim (içinde `/` var) |
-| REKLAM_DENEME | Yayına çıkana kadar `1`. Google'ın deneme reklamları görünür. Herkese açık yayından önce sil |
+| REKLAM_DENEME | Yayına çıkana kadar `1` (ya da `ayar.json` içinde `"deneme": true`). Google'ın deneme reklamları görünür. Herkese açık yayından önce sil |
 
 **Kendi gerçek reklamını izleyip tıklama, AdMob hesabı kapatılır.** Denemeleri `REKLAM_DENEME=1` ile yap.
 

@@ -1,0 +1,111 @@
+{
+ "urunler": [
+  {
+   "id": "akce_avuc",
+   "usd": 0.99,
+   "try": 39.99,
+   "tr": {
+    "ad": "Bir avuç akçe",
+    "acik": "1.500 akçe"
+   },
+   "en": {
+    "ad": "Handful of Gold",
+    "acik": "1,500 gold"
+   }
+  },
+  {
+   "id": "akce_kese",
+   "usd": 2.99,
+   "try": 99.99,
+   "tr": {
+    "ad": "Akçe kesesi",
+    "acik": "5.000 akçe"
+   },
+   "en": {
+    "ad": "Pouch of Gold",
+    "acik": "5,000 gold"
+   }
+  },
+  {
+   "id": "akce_torba",
+   "usd": 5.99,
+   "try": 199.99,
+   "tr": {
+    "ad": "Dolu kese",
+    "acik": "12.000 akçe"
+   },
+   "en": {
+    "ad": "Full Pouch of Gold",
+    "acik": "12,000 gold"
+   }
+  },
+  {
+   "id": "akce_sandik",
+   "usd": 11.99,
+   "try": 399.99,
+   "tr": {
+    "ad": "Akçe sandığı",
+    "acik": "28.000 akçe"
+   },
+   "en": {
+    "ad": "Chest of Gold",
+    "acik": "28,000 gold"
+   }
+  },
+  {
+   "id": "akce_hazine",
+   "usd": 24.99,
+   "try": 799.99,
+   "tr": {
+    "ad": "Hazine sandığı",
+    "acik": "75.000 akçe"
+   },
+   "en": {
+    "ad": "Treasure Chest",
+    "acik": "75,000 gold"
+   }
+  },
+  {
+   "id": "akce_saray",
+   "usd": 49.99,
+   "try": 1499.99,
+   "tr": {
+    "ad": "Saray hazinesi",
+    "acik": "180.000 akçe"
+   },
+   "en": {
+    "ad": "Palace Treasury",
+    "acik": "180,000 gold"
+   }
+  },
+  {
+   "id": "baslangic_paketi",
+   "usd": 1.99,
+   "try": 59.99,
+   "tr": {
+    "ad": "Sefer başlangıç paketi",
+    "acik": "5.000 akçe, Yeniçeri ve azıklar"
+   },
+   "en": {
+    "ad": "Starter Pack",
+    "acik": "5,000 gold, Janissary and supplies",
+    "not": "One-time starter offer: 5,000 gold, the Janissary character and two of each supply. Open the Market tab on the main menu."
+   }
+  },
+  {
+   "id": "reklamsiz",
+   "usd": 3.99,
+   "try": 129.99,
+   "tr": {
+    "ad": "Reklamları kaldır",
+    "acik": "Reklamları kalıcı olarak kaldırır"
+   },
+   "en": {
+    "ad": "Remove Ads",
+    "acik": "Removes ads permanently",
+    "not": "Permanently removes interstitial ads. Open the Market tab on the main menu. Restore button is on the same page."
+   },
+   "tek": true
+  }
+ ]
+}

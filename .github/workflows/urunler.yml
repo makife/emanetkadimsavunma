@@ -1,0 +1,37 @@
+name: Mağaza ürünleri
+
+# Elle başlatılır: önce "yaz" kapalı çalıştır, durumu gösterir. "yaz" açıkken eksik ürünleri açar.
+on:
+  workflow_dispatch:
+    inputs:
+      yaz:
+        description: Eksik ürünleri mağazalarda aç
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: urunler
+  cancel-in-progress: false
+
+jobs:
+  urunler:
+    name: Ürünler
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node mobil/urunler.mjs ${{ inputs.yaz && 'yaz' || 'bak' }}
+        env:
+          PLAY_HESAP: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          ASC_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+          ASC_NO: ${{ secrets.APPSTORE_API_KEY_ID }}
+          ASC_YAYINCI: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          RC_GIZLI: ${{ secrets.REVENUECAT_GIZLI }}
+          IAP_P8: ${{ secrets.APPLE_IAP_P8 }}
+          IAP_NO: ${{ secrets.APPLE_IAP_ID }}
