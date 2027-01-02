@@ -1,6 +1,6 @@
 {
   "name": "emanet-kadim-savunma",
-  "version": "2.25.2",
+  "version": "2.26.0",
   "private": true,
   "scripts": {
     "www": "node tools/www.mjs",

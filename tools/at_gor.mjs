@@ -1,0 +1,4 @@
+// at modelini tek başına çeker: node tools/at_gor.mjs [lo] → shots/k/ag_*.jpg
+import {open} from './browser.mjs'; const {p,close}=await open('tools/at_gor.html'+(process.argv[2]?'?lo':''),1000,720,1); p.setDefaultTimeout(90000); p.on('pageerror',e=>console.log('PE',e.message)); await p.waitForFunction('window.hazir');
+for(const [n,a] of [['yan',[[-3.6,1.5,-.2],[0,1.05,-.1],0,38,1]],['bas',[[-.95,1.95,-2.0],[0,1.72,-1.1],0,34,1]],['bas2',[[-1.15,1.66,-1.25],[0,1.72,-1.15],0,38,1]],['agiz',[[-.62,1.60,-1.75],[0,1.58,-1.32],0,26,1]],['on',[[-.35,1.75,-3.2],[0,1.4,-.9],0,36,1]],['binici',[[0,2.42,0],[0,1.85,-1.2],1.2,62]],['sag',[[2.6,1.9,-2.2],[0,1.2,-.4],2.2,42]]]){ await p.evaluate(a=>cek(...a),a); await p.screenshot({path:`/home/claude/game/shots/k/ag_${n}.jpg`,type:'jpeg',quality:90}); }
+await close();process.exit(0);
