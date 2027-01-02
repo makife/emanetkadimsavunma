@@ -3,7 +3,7 @@ name: Derle ve mağazaya gönder
 on:
   push:
     branches: [main]
-    paths-ignore: ['**/*.md']
+    paths-ignore: ['**/*.md', 'Dockerfile', '.dockerignore', '.github/**']   # sunucu değişikliği oyunu yeniden derletmez
   pull_request:
   workflow_dispatch:
     inputs:

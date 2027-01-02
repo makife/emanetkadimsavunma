@@ -21,7 +21,7 @@ console.cloud.google.com > yeni proje > **Google Auth Platform**:
 
 ## 3. Cloud Run
 1. Cloud Run > **Connect repo** > Cloud Build > GitHub'dan bu repoyu seç, dal `^main$`.
-2. Derleme türü **Dockerfile**, kaynak konumu `/sunucu/Dockerfile`. Derleme klasörü `sunucu` olmalı.
+2. Derleme türü **Dockerfile**, kaynak konumu `/Dockerfile` (ana klasördeki dosya sunucuyu derler).
 3. Bölge `europe-west3` (Frankfurt), kimlik doğrulama: **herkese açık erişime izin ver**. En az örnek 0, en çok örnek 3.
 4. Ortam değişkenleri:
 
@@ -32,7 +32,7 @@ console.cloud.google.com > yeni proje > **Google Auth Platform**:
 | OTURUM_SIRRI | Uzun rastgele bir metin (gizli). Sonradan değiştirme |
 | APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_KEY_P8 | Aşağıdaki 4. adım |
 
-5. Oluşturulan tetikleyicide **Included files** alanına `sunucu/**` yaz, oyun her değiştiğinde sunucu boşuna derlenmesin.
+5. Oluşturulan tetikleyicide **Included files** alanına `sunucu/**` ve `Dockerfile` yaz, oyun her değiştiğinde sunucu boşuna derlenmesin.
 6. Verilen adresin sonuna `/saglik` ekleyip aç. `{"tamam":true}` görünmeli.
 
 ## 4. Apple ile giriş (iPhone sürümü için)
