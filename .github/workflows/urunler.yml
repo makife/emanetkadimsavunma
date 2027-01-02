@@ -11,7 +11,7 @@ on:
       hedef:
         description: Nerede
         type: choice
-        options: [hepsi, Google Play, App Store, RevenueCat, Sınama]
+        options: [hepsi, Google Play, App Store, RevenueCat, Sınama, Play imzası]
         default: hepsi
 
 permissions:
@@ -31,7 +31,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      - run: node mobil/urunler.mjs ${{ inputs.yaz && 'yaz' || 'bak' }}
+      - if: inputs.hedef == 'Play imzası'
+        run: node mobil/imza.mjs 131
+        env:
+          PLAY_HESAP: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      - if: inputs.hedef != 'Play imzası'
+        run: node mobil/urunler.mjs ${{ inputs.yaz && 'yaz' || 'bak' }}
         env:
           HEDEF: ${{ inputs.hedef }}
           PLAY_HESAP: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
