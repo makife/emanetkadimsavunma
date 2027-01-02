@@ -8,6 +8,11 @@ on:
         description: Eksik ürünleri mağazalarda aç
         type: boolean
         default: false
+      hedef:
+        description: Nerede
+        type: choice
+        options: [hepsi, Google Play, App Store, RevenueCat]
+        default: hepsi
 
 permissions:
   contents: read
@@ -28,6 +33,7 @@ jobs:
         with: { node-version: 24 }
       - run: node mobil/urunler.mjs ${{ inputs.yaz && 'yaz' || 'bak' }}
         env:
+          HEDEF: ${{ inputs.hedef }}
           PLAY_HESAP: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           ASC_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
           ASC_NO: ${{ secrets.APPSTORE_API_KEY_ID }}
