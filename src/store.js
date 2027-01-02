@@ -26,7 +26,7 @@ export const ACH = [
   { k: 'wins', v: 5, n: 'Emin eller', r: 300 }, { k: 'wins', v: 30, n: 'Emanetçi', r: 1500 }, { k: 'combo', v: 25, n: 'Durdurulamaz', r: 500, max: 1 }, { k: 'pow', v: 200, n: 'Kudretli', r: 700 },
   { k: 'stars', v: 24, n: 'Yarım gökyüzü', r: 1000 }, { k: 'stars', v: 78, n: 'Bütün yıldızlar', r: 5000 }, { k: 'own', v: 25, n: 'Koleksiyoncu', r: 1500 }, { k: 'dv', v: 2, n: 'İkinci devir', r: 3000 }, { k: 'dv', v: 5, n: 'Zamanı aşan', r: 12000 }, { k: 'dv', v: 10, n: 'Ebedi bekçi', r: 40000 }, { k: 'chain', v: 5, n: 'Uzun sefer', r: 1200 }, { k: 'chain', v: 15, n: 'Dinlenmeyen', r: 6000 }, { k: 'stars', v: 90, n: 'Gökkubbe', r: 8000 }, { k: 'own', v: 60, n: 'Hazinedar', r: 10000 }];
 const day = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-const fresh = () => ({ v: 1, dv: 1, dp: -1, coin: 150, xp: 0, lv: 1, c: { 0: 1 }, w: { 0: 1 }, p: { sok: 1 }, e: {}, gift: 0, pl: { 0: { s: [0, 0, 0], b: 0 } }, sel: { c: 0, w: 0, p: 0, m: 0, d: 1, e: [-1, -1, -1, -1], b: {}, g: -1 }, st: { kills: 0, boss: 0, wins: 0, pow: 0, combo: 0, earn: 0, plays: 0, chain: 0, best: 0, time: 0 }, ach: {}, ms: null, set: { q: 'auto', fps: 60, vol: 8, mus: 7, sens: 5, shake: 1, vib: 1, left: 0, show: 0, isik: 5, fr: 1, fs: 1, fb: 1, fv: 1, fo: 1, fn: 0 }, az: {}, azOn: {}, dy: {}, gl: {}, gs: 0, wk: null, lg: null, ad: '', kim: null, rk: null });
+const fresh = () => ({ v: 1, dv: 1, dp: -1, coin: 150, xp: 0, lv: 1, c: { 0: 1 }, w: { 0: 1 }, p: { sok: 1 }, e: {}, gift: 0, pl: { 0: { s: [0, 0, 0], b: 0 } }, sel: { c: 0, w: 0, p: 0, m: 0, d: 1, e: [-1, -1, -1, -1], b: {}, g: -1, at: -1 }, st: { kills: 0, boss: 0, wins: 0, pow: 0, combo: 0, earn: 0, plays: 0, chain: 0, best: 0, time: 0 }, ach: {}, ms: null, set: { q: 'auto', fps: 60, vol: 8, mus: 7, sens: 5, shake: 1, vib: 1, left: 0, show: 0, isik: 5, fr: 1, fs: 1, fb: 1, fv: 1, fo: 1, fn: 0 }, az: {}, azOn: {}, dy: {}, gl: {}, gs: 0, wk: null, lg: null, ad: '', kim: null, rk: null });
 export const S = fresh();
 { const j = L.get(KEY); let o = null; try { o = j && JSON.parse(j); } catch { } const def = fresh();
   if (o) { Object.assign(S, def, o); for (const k of ['sel', 'st', 'set']) S[k] = { ...def[k], ...o[k] }; }
@@ -38,7 +38,8 @@ function duzelt() {
   if (S.pl[15]?.s.some(x => x > 0)) S.pl[16] ||= { s: [0, 0, 0], b: 0 };
   if (S.pl[25]?.s.some(x => x > 0)) S.pl[26] ||= { s: [0, 0, 0], b: 0 };
   if (S.pl[29]?.s.some(x => x > 0)) S.pl[30] ||= { s: [0, 0, 0], b: 0 };
-  if (!S.c[S.sel.c]) S.sel.c = 0; if (!S.w[S.sel.w]) S.sel.w = 0; if (!S.pl[S.sel.p]) S.sel.p = 0; }
+  if (!S.c[S.sel.c]) S.sel.c = 0; if (!S.w[S.sel.w]) S.sel.w = 0; if (!S.pl[S.sel.p]) S.sel.p = 0;
+  if (ARMS[S.sel.w]?.mod) { S.sel.at = S.sel.w; S.sel.w = Object.keys(S.w).map(Number).filter(i => S.w[i] && !ARMS[i].mod).sort((a, b) => ARMS[b].price - ARMS[a].price)[0] ?? 0; } S.sel.at ??= -1; }
 // buluttan gelen kayıt: cihaza özgü ayarlar yerinde kalır
 export function yukle(o) { const set = S.set, d = fresh(); for (const k in S) delete S[k]; Object.assign(S, d, o, { set }); for (const k of ['sel', 'st']) S[k] = { ...d[k], ...o[k] }; duzelt(); clearTimeout(tm); L.set(KEY, JSON.stringify(S)); }
 export const bos = () => !S.st.plays && !S.gs && S.lv === 1 && S.coin <= 150, kanca = { f: null };
