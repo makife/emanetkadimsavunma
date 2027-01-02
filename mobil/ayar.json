@@ -3,10 +3,10 @@
     "ios": "",
     "android": ""
   },
-  "sunucu": "",
+  "sunucu": "https://emanet-hesap-207404099581.europe-west3.run.app",
   "google": {
-    "web": "",
-    "ios": ""
+    "web": "207404099581-rmqcrkvdqhnnkt4ii7btis8eas1rn2k9.apps.googleusercontent.com",
+    "ios": "207404099581-bpslkrco1qkj39bcn12n7f9mum05oo37.apps.googleusercontent.com"
   },
   "reklam": {
     "android": {
